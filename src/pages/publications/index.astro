@@ -15,6 +15,9 @@ const themeNames = Object.fromEntries(themes.map((t) => [t.id, t.data.shortTitle
 const years = [...new Set(pubs.map((p) => p.data.year))].sort((a, b) => b - a);
 const types = [...new Set(pubs.map((p) => p.data.type))];
 const keywords = allKeywords(pubs);
+// "Featured only" starts ticked when there are featured papers. Every paper is still in the HTML;
+// the filter only hides non-featured ones after JavaScript runs, and visitors can untick it.
+const hasFeatured = pubs.some((p) => p.data.featured);
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Publications', path: '/publications/' }];
 const description = `Peer-reviewed publications and preprints from the ${site.name} (${site.pi.name}, ${site.institution.name}) on liver toxicology, single-cell and spatial omics, and computational toxicology.`;
 ---
@@ -44,7 +47,7 @@ const description = `Peer-reviewed publications and preprints from the ${site.na
       <label>Type
         <select name="type"><option value="">All types</option>{types.map((t) => <option value={t}>{typeLabels[t]}</option>)}</select>
       </label>
-      <label class="check"><input type="checkbox" name="featured" /> Featured only</label>
+      {hasFeatured && <label class="check"><input type="checkbox" name="featured" checked /> Featured only</label>}
       <p class="count mono" aria-live="polite" data-count></p>
     </form>
 

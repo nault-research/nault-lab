@@ -28,7 +28,12 @@ chemicals: []
 genes: []
 models: []
 methods: []
-datasets: []           # resource ids
-software: []           # resource ids
+# Data & code deposited for this paper — one line per item, or leave [] if none.
+# type: dataset | code | software | protocol | other   (repository and url required)
+data: []
+#   - { type: dataset, repository: "GEO", accession: "GSE000000", url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE000000", label: "snRNA-seq of mouse liver" }
+#   - { type: code, repository: "GitHub", url: "https://github.com/user/repo", label: "Analysis code" }
+datasets: []           # optional: ids of standalone records in src/content/resources/
+software: []           # optional: ids of standalone records in src/content/resources/
 links: []              # - { label: "Code", url: "https://..." }
 ---

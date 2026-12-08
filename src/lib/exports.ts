@@ -6,7 +6,7 @@
  */
 import { canonical, isProduction } from './site';
 import { authorName } from './citations';
-import { showSummary, pubKeywords, type Publication, type Theme, type Resource } from './content';
+import { showSummary, pubKeywords, type Publication, type Theme, type Resource, type PublicationData } from './content';
 
 export const EXPORT_SCHEMA_VERSION = '1.0';
 
@@ -40,6 +40,7 @@ export function publicationRecord(p: Publication) {
     genes: d.genes,
     models: d.models,
     methods: d.methods,
+    data: d.data,
     datasets: d.datasets,
     software: d.software,
     preprint: d.preprint ?? null,
@@ -74,6 +75,19 @@ export const resourceRecord = (r: Resource) => ({
   publications: r.data.publications,
   themes: r.data.themes,
   review: r.data.review,
+});
+
+export const publicationDataRecord = (item: PublicationData) => ({
+  id: `data-${item.key}`,
+  url: canonical(`/data-tools/#data-${item.key}`),
+  name: item.name,
+  type: item.type,
+  repository: item.repository,
+  accession: item.accession ?? null,
+  doi: item.doi ?? null,
+  externalUrl: item.url,
+  license: item.license ?? null,
+  publications: item.pubs.map((p) => p.id),
 });
 
 export const json = (body: unknown) =>

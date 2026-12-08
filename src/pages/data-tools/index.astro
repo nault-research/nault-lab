@@ -2,22 +2,29 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ResourceCard from '../../components/ResourceCard.astro';
+import DataLinkCard from '../../components/DataLinkCard.astro';
 import { site, url } from '../../lib/site';
-import { getResources, getPublications } from '../../lib/content';
-import { breadcrumbNode, resourceNode } from '../../lib/jsonld';
+import { getResources, getPublications, publicationData } from '../../lib/content';
+import { breadcrumbNode, resourceNode, publicationDataNode } from '../../lib/jsonld';
 
 const [resources, pubs] = await Promise.all([getResources(), getPublications()]);
 const pubTitles = Object.fromEntries(pubs.map((p) => [p.id, p.data.title.replace(/\.$/, '')]));
+// Data and code listed in publication records (`data:`), plus standalone resource records.
+const pubData = publicationData(pubs);
 const sections = [
-  { id: 'datasets', title: 'Public research datasets', types: ['dataset'] },
-  { id: 'software', title: 'Computational tools and software', types: ['software'] },
-  { id: 'explorers', title: 'Data exploration resources', types: ['explorer'] },
-  { id: 'infrastructure', title: 'Standards and research infrastructure', types: ['standard', 'infrastructure'] },
-].map((s) => ({ ...s, items: resources.filter((r) => s.types.includes(r.data.type)) }));
+  { id: 'datasets', title: 'Public research datasets', types: ['dataset'], dataTypes: ['dataset'] },
+  { id: 'software', title: 'Computational tools and code', types: ['software'], dataTypes: ['code', 'software'] },
+  { id: 'explorers', title: 'Data exploration resources', types: ['explorer'], dataTypes: [] as string[] },
+  { id: 'infrastructure', title: 'Protocols, standards and infrastructure', types: ['standard', 'infrastructure'], dataTypes: ['protocol', 'other'] },
+].map((s) => ({
+  ...s,
+  items: resources.filter((r) => s.types.includes(r.data.type)),
+  data: pubData.filter((d) => s.dataTypes.includes(d.type)),
+}));
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Data & Tools', path: '/data-tools/' }];
 const description = `Public datasets, software and data exploration resources from the ${site.name} at ${site.institution.name}.`;
 ---
-<BaseLayout title="Data & Tools" {description} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs), ...resources.map(resourceNode)]}>
+<BaseLayout title="Data & Tools" {description} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs), ...resources.map(resourceNode), ...pubData.map(publicationDataNode)]}>
   <div class="container page-head">
     <Breadcrumbs items={crumbs} />
     <h1>Data &amp; Tools</h1>
@@ -28,8 +35,11 @@ const description = `Public datasets, software and data exploration resources fr
     {sections.map((s) => (
       <section id={s.id} aria-labelledby={`${s.id}-h`}>
         <h2 id={`${s.id}-h`}>{s.title}</h2>
-        {s.items.length > 0
-          ? <div class="grid grid-2">{s.items.map((r) => <ResourceCard resource={r} pubTitles={pubTitles} />)}</div>
+        {s.items.length + s.data.length > 0
+          ? <div class="grid grid-2">
+              {s.items.map((r) => <ResourceCard resource={r} pubTitles={pubTitles} />)}
+              {s.data.map((d) => <DataLinkCard item={d} />)}
+            </div>
           : <p class="faint">No records yet.</p>}
       </section>
     ))}

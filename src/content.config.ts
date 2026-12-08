@@ -41,6 +41,21 @@ const image = z.object({
 
 const link = z.object({ label: z.string(), url: z.url() });
 
+/**
+ * A dataset, code repository or other output deposited for a publication
+ * (GEO, SRA, figshare, Zenodo, GitHub, …). Listed on the publication page and
+ * on Data & Tools, and described in structured data.
+ */
+const dataLink = z.object({
+  type: z.enum(['dataset', 'code', 'software', 'protocol', 'other']).default('dataset'),
+  repository: z.string().min(1),             // e.g. "GEO", "figshare", "Zenodo", "GitHub"
+  accession: z.string().optional(),          // e.g. "GSE184506"
+  doi: z.string().regex(/^10\.\d{4,9}\/\S+$/, 'DOI without https://doi.org/ prefix').optional(),
+  url: z.url(),                              // the landing page
+  label: z.string().optional(),              // e.g. "snRNA-seq of TCDD-treated mouse liver"
+  license: z.string().optional(),            // only where verified
+});
+
 const research = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/research' }),
   schema: z.object({
@@ -104,6 +119,9 @@ const publications = defineCollection({
     genes: z.array(z.string()).default([]),
     models: z.array(z.string()).default([]),
     methods: z.array(z.string()).default([]),
+    // Data and code deposited for this paper (leave [] if none).
+    data: z.array(dataLink).default([]),
+    // Links to standalone records in src/content/resources/ (optional).
     datasets: idList,
     software: idList,
     preprint: id.optional(),         // id of the preprint record of this article

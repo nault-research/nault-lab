@@ -7,7 +7,7 @@
  */
 import { site, canonical } from './site';
 import { authorName, splitName } from './citations';
-import type { Publication, Person, Resource, Theme } from './content';
+import type { Publication, Person, Resource, Theme, PublicationData } from './content';
 
 type Node = Record<string, unknown>;
 
@@ -20,6 +20,7 @@ export const ids = {
   publication: (id: string) => canonical(`/publications/${id}/#article`),
   theme: (id: string) => canonical(`/research/${id}/#topic`),
   resource: (id: string) => canonical(`/data-tools/#${id}`),
+  data: (key: string) => canonical(`/data-tools/#data-${key}`),
 };
 
 export function websiteNode(): Node {
@@ -163,6 +164,34 @@ export function resourceNode(r: Resource): Node {
   else if (d.accession) node.identifier = d.accession;
   if (d.license) node.license = d.license;
   if (type === 'SoftwareSourceCode' && d.repository) node.codeRepository = d.repository;
+  return node;
+}
+
+/**
+ * A dataset or code repository deposited for one or more publications.
+ * Name, repository, accession and the citing papers are all visible on the
+ * publication page and on Data & Tools.
+ */
+export function publicationDataNode(item: PublicationData): Node {
+  const type = item.type === 'dataset' ? 'Dataset' : item.type === 'code' || item.type === 'software' ? 'SoftwareSourceCode' : 'CreativeWork';
+  const titles = item.pubs.map((p) => `"${p.data.title.replace(/\.$/, '')}"`).join('; ');
+  const node: Node = {
+    '@type': type,
+    '@id': ids.data(item.key),
+    name: item.name,
+    description: `${item.repository}${item.accession ? ` ${item.accession}` : ''}, deposited with ${titles} (${site.name}, ${site.institution.name}).`,
+    url: item.url,
+    creator: { '@id': ids.lab },
+    citation: item.pubs.map((p) => ({ '@id': ids.publication(p.id) })),
+  };
+  const identifiers = [
+    ...(item.accession ? [{ '@type': 'PropertyValue', propertyID: item.repository, value: item.accession }] : []),
+    ...(item.doi ? [`https://doi.org/${item.doi}`] : []),
+  ];
+  if (identifiers.length) node.identifier = identifiers;
+  if (item.license) node.license = item.license;
+  if (type === 'Dataset') node.includedInDataCatalog = { '@type': 'DataCatalog', name: item.repository };
+  if (type === 'SoftwareSourceCode') node.codeRepository = item.url;
   return node;
 }
 

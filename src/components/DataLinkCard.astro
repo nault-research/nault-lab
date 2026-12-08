@@ -1,0 +1,28 @@
+---
+/** A dataset or code item deposited for one or more publications (Data & Tools page). */
+import { url } from '../lib/site';
+import { dataTypeLabels, type PublicationData } from '../lib/content';
+interface Props { item: PublicationData; headingLevel?: 'h2' | 'h3' }
+const { item, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+<article class="dl" id={`data-${item.key}`}>
+  <p class="eyebrow">{dataTypeLabels[item.type]} · {item.repository}</p>
+  <H class="dl-name"><a href={item.url} rel="noopener">{item.name}</a></H>
+  <dl class="meta-list">
+    {item.accession && <><dt>Accession</dt><dd class="mono"><a href={item.url} rel="noopener">{item.accession}</a></dd></>}
+    {item.doi && <><dt>DOI</dt><dd><a href={`https://doi.org/${item.doi}`} rel="noopener">{item.doi}</a></dd></>}
+    {item.license && <><dt>License</dt><dd>{item.license}</dd></>}
+    <dt>{item.pubs.length > 1 ? 'Papers' : 'Paper'}</dt>
+    <dd>
+      {item.pubs.map((p, i) => <>{i > 0 && '; '}<a href={url(`/publications/${p.id}/`)}>{p.data.title.replace(/\.$/, '')}</a> ({p.data.year})</>)}
+    </dd>
+  </dl>
+</article>
+<style>
+  .dl { display: grid; gap: var(--sp-3); align-content: start; padding: var(--sp-5); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); }
+  .dl-name { font-size: 1.1rem; font-weight: 500; line-height: 1.35; }
+  .dl-name a { text-decoration: none; }
+  .dl-name a:hover { text-decoration: underline; text-decoration-color: var(--c-line-strong); }
+  .meta-list dd { word-break: break-word; }
+</style>

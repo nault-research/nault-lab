@@ -83,6 +83,7 @@ const ld = graph([websiteNode(), labNode(), ...institutionNodes(), webPageNode(p
   </head>
   <body class:list={{ "has-env-banner": DEPLOY_ENV !== "production", "full-bleed": fullBleed }}>
     <a class="skip-link" href="#main">Skip to content</a>
+    <span id="new-tab-note" hidden>Opens in a new tab</span>
     {DEPLOY_ENV !== 'production' && (
       <div class="env-banner" role="note">
         Development preview ({DEPLOY_ENV}) — not indexed by search engines. Content marked “draft” or “placeholder” is awaiting investigator review.

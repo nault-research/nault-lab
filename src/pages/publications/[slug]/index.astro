@@ -11,9 +11,9 @@ import ReviewNote from '../../../components/ReviewNote.astro';
 import SciImage from '../../../components/SciImage.astro';
 import ResourceCard from '../../../components/ResourceCard.astro';
 import { url, isProduction } from '../../../lib/site';
-import { getPublications, getThemes, getResources, getPeople, showSummary, typeLabels, pubKeywords, type Publication } from '../../../lib/content';
+import { getPublications, getThemes, getResources, getPeople, showSummary, typeLabels, pubKeywords, publicationData, dataTypeLabels, type Publication } from '../../../lib/content';
 import { authorName, citation } from '../../../lib/citations';
-import { breadcrumbNode, publicationNode } from '../../../lib/jsonld';
+import { breadcrumbNode, publicationNode, publicationDataNode } from '../../../lib/jsonld';
 
 export async function getStaticPaths() {
   const pubs = await getPublications();
@@ -31,6 +31,9 @@ const preprint = d.preprint ? pubs.find((p) => p.id === d.preprint) : undefined;
 const published = d.publishedVersion ? pubs.find((p) => p.id === d.publishedVersion) : undefined;
 const pubTitles = Object.fromEntries(pubs.map((p) => [p.id, p.data.title.replace(/\.$/, '')]));
 const keywords = pubKeywords(pub);
+// Data/code for this paper; items shared with other papers keep all their citing papers.
+const allData = publicationData(pubs);
+const pubData = allData.filter((item) => item.pubs.some((p) => p.id === pub.id));
 const summaryVisible = showSummary(pub, isProduction);
 const title = d.title.replace(/\.$/, '');
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Publications', path: '/publications/' }, { name: String(d.year), path: `/publications/${pub.id}/` }];
@@ -52,7 +55,7 @@ const meta = [
   ...(d.fullTextUrl ? [{ name: 'citation_fulltext_html_url', content: d.fullTextUrl }] : []),
 ];
 ---
-<BaseLayout title={title} {description} ogType="article" {meta} jsonld={[breadcrumbNode(crumbs), publicationNode(pub, memberIds, keywords)]}>
+<BaseLayout title={title} {description} ogType="article" {meta} jsonld={[breadcrumbNode(crumbs), publicationNode(pub, memberIds, keywords), ...pubData.map(publicationDataNode)]}>
   <article class="container p-wrap">
     <header class="p-head">
       <Breadcrumbs items={crumbs} />
@@ -83,6 +86,25 @@ const meta = [
           </section>
         )}
         <div class="prose"><Content /></div>
+
+        {pubData.length > 0 && (
+          <section aria-labelledby="data-title" class="block">
+            <h2 id="data-title">Data and code availability</h2>
+            <ul class="data-list">
+              {pubData.map((item) => (
+                <li>
+                  <span class="dtype mono">{dataTypeLabels[item.type]}</span>
+                  <span>
+                    <a href={item.url} rel="noopener">{item.repository}{item.accession && ` ${item.accession}`}</a>
+                    {item.label && <> — {item.label}</>}
+                    {item.doi && <> · <a href={`https://doi.org/${item.doi}`} rel="noopener">doi:{item.doi}</a></>}
+                    {item.license && <span class="faint"> · {item.license}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section aria-labelledby="cite-title" class="block">
           <h2 id="cite-title">How to cite</h2>
@@ -133,6 +155,9 @@ const meta = [
   .block h3 { font-size: var(--fs-base); margin-top: var(--sp-3); }
   .block ul { padding-left: 1.2em; display: grid; gap: var(--sp-2); color: var(--c-muted); }
   .cite { color: var(--c-muted); background: var(--c-surface); padding: var(--sp-4); border-radius: var(--radius); border: 1px solid var(--c-line); line-height: 1.6; }
+  .data-list { list-style: none; padding: 0 !important; display: grid; gap: var(--sp-3); color: var(--c-text) !important; }
+  .data-list li { display: grid; grid-template-columns: 5.5rem 1fr; gap: var(--sp-3); align-items: baseline; }
+  .dtype { font-size: var(--fs-xs); color: var(--c-faint); text-transform: uppercase; letter-spacing: 0.08em; }
   .side { align-self: start; padding: var(--sp-5); border: 1px solid var(--c-line); border-radius: var(--radius); }
   .side dd { word-break: break-word; }
 </style>

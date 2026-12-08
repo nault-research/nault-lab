@@ -15,7 +15,8 @@ const pubTime = (p: Publication) => (p.data.date ? p.data.date.getTime() : Date.
 
 export async function getPublications(): Promise<Publication[]> {
   const all = await getCollection('publications');
-  return all.sort((a, b) => pubTime(b) - pubTime(a) || a.data.title.localeCompare(b.data.title));
+  // Newest first: by citation year, then by (online) publication date within a year.
+  return all.sort((a, b) => b.data.year - a.data.year || pubTime(b) - pubTime(a) || a.data.title.localeCompare(b.data.title));
 }
 
 export async function getFeaturedPublications(limit = 3): Promise<Publication[]> {
@@ -121,3 +122,44 @@ export function allKeywords(pubs: Publication[]): string[] {
 
 /** Stable value for filter matching. */
 export const keywordKey = (k: string) => k.toLowerCase().replace(/\s+/g, '-');
+
+/* ---------- Data and code deposited for publications ---------- */
+export type DataLink = Publication['data']['data'][number];
+export interface PublicationData extends DataLink {
+  /** Stable anchor/identifier, e.g. "gse184506". */
+  key: string;
+  /** Display name. */
+  name: string;
+  /** Publications that list this item (an item can serve several papers). */
+  pubs: Publication[];
+}
+
+const slug = (s: string) => s.toLowerCase().replace(/^https?:\/\//, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+export const dataKey = (d: DataLink) => slug(d.accession || d.doi || d.url);
+export const dataName = (d: DataLink) => d.label || [d.repository, d.accession].filter(Boolean).join(' ') || d.repository;
+
+/** All data/code items across publications, de-duplicated by accession/DOI/URL. */
+export function publicationData(pubs: Publication[]): PublicationData[] {
+  const map = new Map<string, PublicationData>();
+  for (const p of pubs) {
+    for (const d of p.data.data) {
+      const key = dataKey(d);
+      const existing = map.get(key);
+      if (existing) {
+        if (!existing.pubs.includes(p)) existing.pubs.push(p);
+        if (!existing.label && d.label) { existing.label = d.label; existing.name = dataName(d); }
+      } else {
+        map.set(key, { ...d, key, name: dataName(d), pubs: [p] });
+      }
+    }
+  }
+  return [...map.values()];
+}
+
+export const dataTypeLabels: Record<DataLink['type'], string> = {
+  dataset: 'Dataset',
+  code: 'Code',
+  software: 'Software',
+  protocol: 'Protocol',
+  other: 'Other',
+};

@@ -14,7 +14,7 @@ image:
   modality: portrait
 expertise: []
 interests: []
-themes: []
+themes: [spatial-liver-toxicology, gene-environment-susceptibility, computational-toxicology, fair-data]
 links: []
 review: draft
 ---
