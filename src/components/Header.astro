@@ -10,9 +10,8 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
 ---
 <header class="site-header">
   <div class="container bar">
-    <a class="wordmark" href={url('/')} aria-label={`${site.name} — home`}>
-      <span class="mark" aria-hidden="true"><span></span><span></span><span></span></span>
-      <span class="wm-text">Nault <em>Lab</em></span>
+    <a class="wordmark" href={url('/')}>
+      <img src={url('/images/logo/nault-lab-logo.png')} alt={`${site.name} — home`} width="139" height="54" />
     </a>
 
     <nav class="nav-desktop" aria-label="Primary">
@@ -55,6 +54,7 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
   @supports (backdrop-filter: blur(1px)) { .site-header { background: rgb(10 15 14 / 0.8); backdrop-filter: blur(10px); } }
   .bar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); }
   .wordmark { display: inline-flex; align-items: center; gap: 0.7rem; text-decoration: none; }
+  .wordmark img { height: 54px; width: auto; }
   .wm-text { font-family: var(--font-serif); font-size: 1.4rem; letter-spacing: -0.01em; }
   .wm-text em { font-style: italic; color: var(--c-muted); }
   /* Three-channel mark: periportal → midzonal → pericentral */
