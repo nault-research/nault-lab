@@ -1,0 +1,23 @@
+# Homepage copy. Edit text here — no template changes needed.
+# Empty strings are simply not shown. Fill in with investigator-approved wording.
+
+hero:
+  title: "Reimagining Liver Disease Research"
+  # One or two sentences introducing the lab's mission.
+  intro: ""
+
+values:
+  - title: "Design for Discovery"
+    text: ""
+  - title: "Collaborative Curiosity"
+    text: ""
+  - title: "FAIR Science"
+    text: ""
+
+data:
+  # Short paragraph on the lab's commitment to accessible data and reproducible methods.
+  text: ""
+
+people:
+  # Short paragraph on the team and prospective research opportunities.
+  text: ""

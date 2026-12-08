@@ -1,0 +1,65 @@
+---
+import { site, url, verifiedProfiles } from '../lib/site';
+const profiles = verifiedProfiles();
+const a = site.contact.address;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container grid-footer">
+    <div class="col-id">
+      <p class="f-name">{site.name}</p>
+      <p class="muted">
+        Principal investigator: <a href={url(`/people/${site.pi.id}/`)}>{site.pi.name}, {site.pi.honorificSuffix}</a><br />
+        <a href={site.department.url}>{site.department.name}</a><br />
+        <a href={site.institution.url}>{site.institution.name}</a>
+      </p>
+    </div>
+
+    <div>
+      <h2 class="f-h">Contact</h2>
+      <address class="muted">
+        {a.streetAddress && <>{a.streetAddress}<br /></>}
+        {a.locality}, {a.region} {a.postalCode}<br />
+        {site.contact.email && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
+        {site.contact.phone && <><br />{site.contact.phone}</>}
+      </address>
+      {!site.contact.email && (
+        <p class="faint small">Contact details will be listed once confirmed. Institutional contact information is available on the <a href={(site.profiles.institutional as { url: string }).url}>MSU profile</a>.</p>
+      )}
+    </div>
+
+    <div>
+      <h2 class="f-h">Profiles</h2>
+      <ul class="f-list">
+        {profiles.map((p) => <li><a href={p.url} rel="noopener">{p.label}</a></li>)}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="f-h">This site</h2>
+      <ul class="f-list">
+        <li><a href={url('/site-map/')}>Site map</a></li>
+        <li><a href={url('/accessibility/')}>Accessibility</a></li>
+        <li><a href={url('/publications.json')}>Publication data (JSON)</a></li>
+        <li><a href={url('/publications.bib')}>Publication list (BibTeX)</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container f-base">
+    <p class="faint">© {year} {site.name}, {site.institution.name}.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--c-line); background: var(--c-bg-raised); padding-block: var(--sp-8) var(--sp-6); margin-top: var(--sp-8); font-size: var(--fs-sm); }
+  .grid-footer { display: grid; gap: var(--sp-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .col-id { grid-column: span 1; }
+  .f-name { font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: var(--sp-3); }
+  .f-h { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-faint); margin-bottom: var(--sp-3); font-weight: 400; }
+  .f-list { list-style: none; padding: 0; display: grid; gap: 0.45rem; }
+  .f-list a, .col-id a, address a { color: var(--c-muted); }
+  .f-list a:hover { color: var(--c-text); }
+  address { font-style: normal; }
+  .small { margin-top: var(--sp-2); font-size: var(--fs-xs); }
+  .f-base { margin-top: var(--sp-7); padding-top: var(--sp-5); border-top: 1px solid var(--c-line); }
+</style>

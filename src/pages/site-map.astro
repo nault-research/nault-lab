@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site, url } from '../lib/site';
+import { getThemes, getPublications, getPeople, getNews } from '../lib/content';
+import { breadcrumbNode } from '../lib/jsonld';
+const [themes, pubs, people, news] = await Promise.all([getThemes(), getPublications(), getPeople(), getNews()]);
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Site map', path: '/site-map/' }];
+const groups = [
+  { title: 'Research', href: '/research/', items: themes.map((t) => ({ name: t.data.title, href: `/research/${t.id}/` })) },
+  { title: 'Publications', href: '/publications/', items: pubs.map((p) => ({ name: p.data.title.replace(/\.$/, ''), href: `/publications/${p.id}/` })) },
+  { title: 'People', href: '/people/', items: people.map((p) => ({ name: p.data.name, href: `/people/${p.id}/` })) },
+  { title: 'Data & Tools', href: '/data-tools/', items: [{ name: 'FAIR science', href: '/data-tools/fair-science/' }] },
+  { title: 'Collaborations', href: '/collaborations/', items: [] },
+  { title: 'News', href: '/news/', items: news.map((n) => ({ name: n.data.title, href: `/news/${n.id}/` })) },
+  { title: 'About this site', href: '/accessibility/', items: [{ name: 'Accessibility', href: '/accessibility/' }] },
+];
+---
+<BaseLayout title="Site map" description={`All pages on the ${site.name} website.`} jsonld={[breadcrumbNode(crumbs)]}>
+  <div class="container sm">
+    <Breadcrumbs items={crumbs} />
+    <h1>Site map</h1>
+    <ul class="top">
+      <li><a href={url('/')}>Home</a></li>
+      {groups.map((g) => (
+        <li><a href={url(g.href)}>{g.title}</a>
+          {g.items.length > 0 && <ul>{g.items.map((i) => <li><a href={url(i.href)}>{i.name}</a></li>)}</ul>}
+        </li>
+      ))}
+    </ul>
+    <h2>Machine-readable data</h2>
+    <ul>
+      <li><a href={url('/publications.json')}>publications.json</a></li>
+      <li><a href={url('/publications.bib')}>publications.bib</a></li>
+      <li><a href={url('/research.json')}>research.json</a></li>
+      <li><a href={url('/resources.json')}>resources.json</a></li>
+      <li><a href={url('/sitemap-index.xml')}>XML sitemap</a></li>
+    </ul>
+  </div>
+</BaseLayout>
+<style>
+  .sm { display: grid; gap: var(--sp-5); padding-block: var(--sp-8); }
+  ul { padding-left: 1.2em; display: grid; gap: var(--sp-2); }
+  .top > li > ul { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--c-muted); }
+</style>

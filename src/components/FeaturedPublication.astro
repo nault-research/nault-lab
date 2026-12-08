@@ -1,0 +1,37 @@
+---
+import SciImage from './SciImage.astro';
+import ReviewNote from './ReviewNote.astro';
+import { url, isProduction } from '../lib/site';
+import { showSummary, type Publication } from '../lib/content';
+interface Props { pub: Publication }
+const { pub } = Astro.props;
+const d = pub.data;
+const finding = showSummary(pub, isProduction) ? d.findings[0] ?? d.summary : undefined;
+---
+<article class="f-pub">
+  <SciImage
+    {...(d.graphicalAbstract ?? { alt: `Graphical abstract for ${d.title}`, label: 'Publication graphical abstract — landscape', modality: 'abstract' })}
+    ratio="16/10"
+    decorative
+  />
+  <p class="eyebrow">{d.journal} · {d.year}</p>
+  <h3><a href={url(`/publications/${pub.id}/`)}>{d.title.replace(/\.$/, '')}</a></h3>
+  {finding && (
+    <div class="finding">
+      <ReviewNote status={d.summaryReview} />
+      <p>{finding}</p>
+    </div>
+  )}
+  {d.doi && <p class="doi mono"><a href={`https://doi.org/${d.doi}`} rel="noopener">doi:{d.doi}</a></p>}
+</article>
+<style>
+  .f-pub { display: grid; gap: var(--sp-3); align-content: start; }
+  .f-pub :global(.sci-image) { margin-bottom: var(--sp-2); }
+  h3 { font-family: var(--font-serif); font-weight: 400; font-size: 1.35rem; line-height: 1.25; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-decoration-color: var(--c-line-strong); }
+  .finding { display: grid; gap: var(--sp-2); justify-items: start; }
+  .finding p { font-size: var(--fs-sm); color: var(--c-muted); }
+  .doi a { color: var(--c-faint); text-decoration: none; word-break: break-all; }
+  .doi a:hover { color: var(--c-text); }
+</style>

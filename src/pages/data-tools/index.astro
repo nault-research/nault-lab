@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ResourceCard from '../../components/ResourceCard.astro';
+import { site, url } from '../../lib/site';
+import { getResources, getPublications } from '../../lib/content';
+import { breadcrumbNode, resourceNode } from '../../lib/jsonld';
+
+const [resources, pubs] = await Promise.all([getResources(), getPublications()]);
+const pubTitles = Object.fromEntries(pubs.map((p) => [p.id, p.data.title.replace(/\.$/, '')]));
+const sections = [
+  { id: 'datasets', title: 'Public research datasets', types: ['dataset'] },
+  { id: 'software', title: 'Computational tools and software', types: ['software'] },
+  { id: 'explorers', title: 'Data exploration resources', types: ['explorer'] },
+  { id: 'infrastructure', title: 'Standards and research infrastructure', types: ['standard', 'infrastructure'] },
+].map((s) => ({ ...s, items: resources.filter((r) => s.types.includes(r.data.type)) }));
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Data & Tools', path: '/data-tools/' }];
+const description = `Public datasets, software and data exploration resources from the ${site.name} at ${site.institution.name}.`;
+---
+<BaseLayout title="Data & Tools" {description} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs), ...resources.map(resourceNode)]}>
+  <div class="container page-head">
+    <Breadcrumbs items={crumbs} />
+    <h1>Data &amp; Tools</h1>
+    <p class="lede">Datasets are deposited in public scientific repositories; this page links to them. See also our approach to <a href={url('/data-tools/fair-science/')}>FAIR science</a>, or download the <a href={url('/resources.json')}>resource list as JSON</a>.</p>
+    <nav aria-label="On this page"><ul class="toc">{sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ul></nav>
+  </div>
+  <div class="container secs">
+    {sections.map((s) => (
+      <section id={s.id} aria-labelledby={`${s.id}-h`}>
+        <h2 id={`${s.id}-h`}>{s.title}</h2>
+        {s.items.length > 0
+          ? <div class="grid grid-2">{s.items.map((r) => <ResourceCard resource={r} pubTitles={pubTitles} />)}</div>
+          : <p class="faint">No records yet.</p>}
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+<style>
+  .page-head { display: grid; gap: var(--sp-4); padding-block: var(--sp-8) var(--sp-6); }
+  .toc { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); font-size: var(--fs-sm); }
+  .secs { display: grid; gap: var(--sp-8); padding-bottom: var(--sp-8); }
+  .secs h2 { margin-bottom: var(--sp-5); }
+</style>

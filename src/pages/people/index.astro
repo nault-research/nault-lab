@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PersonCard from '../../components/PersonCard.astro';
+import { site } from '../../lib/site';
+import { getPeople, roleLabels, type Person } from '../../lib/content';
+import { breadcrumbNode } from '../../lib/jsonld';
+
+const people = await getPeople();
+const groups = (Object.keys(roleLabels) as Person['data']['role'][])
+  .map((role) => ({ role, label: roleLabels[role], members: people.filter((p) => (role === 'alumni' ? !p.data.current || p.data.role === 'alumni' : p.data.current && p.data.role === role)) }))
+  .filter((g) => g.members.length > 0);
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'People', path: '/people/' }];
+const description = `Members of the ${site.name} at ${site.institution.name}, led by ${site.pi.name}, ${site.pi.honorificSuffix}.`;
+---
+<BaseLayout title="People" {description} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs)]}>
+  <div class="container page-head">
+    <Breadcrumbs items={crumbs} />
+    <h1>People</h1>
+  </div>
+  <div class="container groups">
+    {groups.length === 0 && <p class="faint">No people records yet. Add them in <code>src/content/people/</code> (template: <code>docs/templates/person.md</code>).</p>}
+    {groups.map((g) => (
+      <section aria-labelledby={`g-${g.role}`}>
+        <h2 id={`g-${g.role}`} class="eyebrow">{g.label}</h2>
+        <div class="grid grid-4">{g.members.map((p) => <PersonCard person={p} />)}</div>
+      </section>
+    ))}
+    <section aria-labelledby="join" class="join">
+      <h2 id="join">Opportunities</h2>
+      <p class="muted">Prospective students, postdoctoral researchers and collaborators are welcome to get in touch. See the <a href={(site.profiles.institutional as { url: string }).url}>institutional profile</a> for contact details.</p>
+    </section>
+  </div>
+</BaseLayout>
+<style>
+  .page-head { display: grid; gap: var(--sp-4); padding-block: var(--sp-8) var(--sp-6); }
+  .groups { display: grid; gap: var(--sp-8); padding-bottom: var(--sp-8); }
+  .groups h2.eyebrow { font-size: var(--fs-xs); margin-bottom: var(--sp-5); display: block; }
+  .join { border-top: 1px solid var(--c-line); padding-top: var(--sp-6); max-width: var(--w-prose); display: grid; gap: var(--sp-3); }
+</style>

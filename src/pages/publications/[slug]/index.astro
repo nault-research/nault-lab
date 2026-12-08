@@ -1,0 +1,135 @@
+---
+/**
+ * Publication summary page. This page describes an article; it is not the
+ * article. The citation_* tags therefore point readers and indexers to the
+ * DOI, and the full-text URL is included only when `fullTextUrl` is set.
+ */
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import ReviewNote from '../../../components/ReviewNote.astro';
+import SciImage from '../../../components/SciImage.astro';
+import ResourceCard from '../../../components/ResourceCard.astro';
+import { url, isProduction } from '../../../lib/site';
+import { getPublications, getThemes, getResources, getPeople, showSummary, typeLabels, type Publication } from '../../../lib/content';
+import { authorName, citation } from '../../../lib/citations';
+import { breadcrumbNode, publicationNode } from '../../../lib/jsonld';
+
+export async function getStaticPaths() {
+  const pubs = await getPublications();
+  return pubs.map((pub) => ({ params: { slug: pub.id }, props: { pub } }));
+}
+
+const { pub } = Astro.props as { pub: Publication };
+const d = pub.data;
+const { Content } = await render(pub);
+const [pubs, themes, resources, people] = await Promise.all([getPublications(), getThemes(), getResources(), getPeople()]);
+const pubThemes = themes.filter((t) => d.themes.includes(t.id));
+const pubResources = resources.filter((r) => d.datasets.includes(r.id) || d.software.includes(r.id) || r.data.publications.includes(pub.id));
+const memberIds = Object.fromEntries(people.map((p) => [p.data.name, p.id]));
+const preprint = d.preprint ? pubs.find((p) => p.id === d.preprint) : undefined;
+const published = d.publishedVersion ? pubs.find((p) => p.id === d.publishedVersion) : undefined;
+const pubTitles = Object.fromEntries(pubs.map((p) => [p.id, p.data.title.replace(/\.$/, '')]));
+const summaryVisible = showSummary(pub, isProduction);
+const title = d.title.replace(/\.$/, '');
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Publications', path: '/publications/' }, { name: String(d.year), path: `/publications/${pub.id}/` }];
+const description = `${title}. ${d.journal}, ${d.year}.`.slice(0, 165);
+
+// Highwire Press tags used by Google Scholar and reference managers.
+const meta = [
+  { name: 'citation_title', content: title },
+  ...d.authors.map((a) => ({ name: 'citation_author', content: authorName(a) })),
+  { name: 'citation_publication_date', content: d.date ? d.date.toISOString().slice(0, 10).replace(/-/g, '/') : String(d.year) },
+  { name: 'citation_journal_title', content: d.journal },
+  ...(d.volume ? [{ name: 'citation_volume', content: d.volume }] : []),
+  ...(d.issue ? [{ name: 'citation_issue', content: d.issue }] : []),
+  ...(d.pages ? [{ name: 'citation_firstpage', content: d.pages.split('-')[0] }] : []),
+  ...(d.pages?.includes('-') ? [{ name: 'citation_lastpage', content: d.pages.split('-')[1] }] : []),
+  ...(d.doi ? [{ name: 'citation_doi', content: d.doi }] : []),
+  ...(d.pmid ? [{ name: 'citation_pmid', content: d.pmid }] : []),
+  ...(d.fullTextUrl ? [{ name: 'citation_fulltext_html_url', content: d.fullTextUrl }] : []),
+];
+---
+<BaseLayout title={title} {description} ogType="article" {meta} jsonld={[breadcrumbNode(crumbs), publicationNode(pub, memberIds)]}>
+  <article class="container p-wrap">
+    <header class="p-head">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">{typeLabels[d.type]} · {d.journal} · {d.year}</p>
+      {d.status === 'preprint' && <p class="status">Preprint — not peer reviewed</p>}
+      <h1>{title}</h1>
+      <p class="authors">{d.authors.map(authorName).join(', ')}</p>
+      <div class="actions">
+        {d.doi && <a class="btn btn-primary" href={`https://doi.org/${d.doi}`} rel="noopener">Read the article (DOI)</a>}
+        <a class="btn" href={url(`/publications/${pub.id}/citation.bib`)} download>BibTeX</a>
+        <a class="btn" href={url(`/publications/${pub.id}/citation.ris`)} download>RIS</a>
+      </div>
+      <p class="note faint">This page summarises the publication. The original article is the authoritative version of record.</p>
+    </header>
+
+    {d.graphicalAbstract && <SciImage {...d.graphicalAbstract} />}
+
+    <div class="p-body">
+      <div class="main">
+        {summaryVisible && (d.summary || d.findings.length > 0) && (
+          <section aria-labelledby="sum-title" class="block">
+            <h2 id="sum-title">Summary</h2>
+            <ReviewNote status={d.summaryReview} />
+            {d.summary && <p>{d.summary}</p>}
+            {d.questions.length > 0 && <><h3>Questions addressed</h3><ul>{d.questions.map((q) => <li>{q}</li>)}</ul></>}
+            {d.findings.length > 0 && <><h3>Principal findings (as reported in the article)</h3><ul>{d.findings.map((f) => <li>{f}</li>)}</ul></>}
+            {d.limitations.length > 0 && <><h3>Limitations</h3><ul>{d.limitations.map((l) => <li>{l}</li>)}</ul></>}
+          </section>
+        )}
+        <div class="prose"><Content /></div>
+
+        <section aria-labelledby="cite-title" class="block">
+          <h2 id="cite-title">How to cite</h2>
+          <p class="cite mono">{citation(pub)}</p>
+        </section>
+      </div>
+
+      <aside class="side" aria-label="Publication details">
+        <dl class="meta-list">
+          <dt>Journal</dt><dd>{d.journal}{d.volume && `, ${d.volume}`}{d.issue && `(${d.issue})`}{d.pages && `: ${d.pages}`}</dd>
+          <dt>Year</dt><dd>{d.year}</dd>
+          {d.doi && <><dt>DOI</dt><dd><a href={`https://doi.org/${d.doi}`} rel="noopener">{d.doi}</a></dd></>}
+          {d.pmid && <><dt>PMID</dt><dd><a href={`https://pubmed.ncbi.nlm.nih.gov/${d.pmid}/`} rel="noopener">{d.pmid}</a></dd></>}
+          {d.pmcid && <><dt>PMCID</dt><dd><a href={`https://pmc.ncbi.nlm.nih.gov/articles/${d.pmcid}/`} rel="noopener">{d.pmcid}</a></dd></>}
+          {pubThemes.length > 0 && <><dt>Themes</dt><dd>{pubThemes.map((t, i) => <>{i > 0 && ', '}<a href={url(`/research/${t.id}/`)}>{t.data.shortTitle}</a></>)}</dd></>}
+          {d.chemicals.length > 0 && <><dt>Chemicals</dt><dd>{d.chemicals.join(', ')}</dd></>}
+          {d.genes.length > 0 && <><dt>Genes / pathways</dt><dd>{d.genes.join(', ')}</dd></>}
+          {d.models.length > 0 && <><dt>Models</dt><dd>{d.models.join(', ')}</dd></>}
+          {d.methods.length > 0 && <><dt>Methods</dt><dd>{d.methods.join(', ')}</dd></>}
+          {preprint && <><dt>Preprint</dt><dd><a href={url(`/publications/${preprint.id}/`)}>{preprint.data.journal} ({preprint.data.year})</a></dd></>}
+          {published && <><dt>Published as</dt><dd><a href={url(`/publications/${published.id}/`)}>{published.data.journal} ({published.data.year})</a></dd></>}
+          {d.links.map((l) => <><dt>Link</dt><dd><a href={l.url} rel="noopener">{l.label}</a></dd></>)}
+        </dl>
+      </aside>
+    </div>
+
+    {pubResources.length > 0 && (
+      <section class="block" aria-labelledby="res-title">
+        <h2 id="res-title">Associated data and software</h2>
+        <div class="grid grid-2">{pubResources.map((r) => <ResourceCard resource={r} pubTitles={pubTitles} />)}</div>
+      </section>
+    )}
+  </article>
+</BaseLayout>
+<style>
+  .p-wrap { padding-block: var(--sp-8); display: grid; gap: var(--sp-7); }
+  .p-head { display: grid; gap: var(--sp-4); justify-items: start; max-width: 56rem; }
+  .p-head h1 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.8rem); }
+  .status { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--c-amber); letter-spacing: 0.06em; text-transform: uppercase; }
+  .authors { color: var(--c-muted); font-size: var(--fs-sm); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+  .note { font-size: var(--fs-xs); }
+  .p-body { display: grid; gap: var(--sp-7); }
+  @media (min-width: 64rem) { .p-body { grid-template-columns: minmax(0, 1fr) 20rem; } }
+  .main { display: grid; gap: var(--sp-6); align-content: start; max-width: var(--w-prose); }
+  .block { display: grid; gap: var(--sp-3); justify-items: start; }
+  .block h3 { font-size: var(--fs-base); margin-top: var(--sp-3); }
+  .block ul { padding-left: 1.2em; display: grid; gap: var(--sp-2); color: var(--c-muted); }
+  .cite { color: var(--c-muted); background: var(--c-surface); padding: var(--sp-4); border-radius: var(--radius); border: 1px solid var(--c-line); line-height: 1.6; }
+  .side { align-self: start; padding: var(--sp-5); border: 1px solid var(--c-line); border-radius: var(--radius); }
+  .side dd { word-break: break-word; }
+</style>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ResearchCard from '../../components/ResearchCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { site } from '../../lib/site';
+import { getThemes } from '../../lib/content';
+import { breadcrumbNode, themeNode } from '../../lib/jsonld';
+
+const themes = await getThemes();
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Research', path: '/research/' }];
+const description = `Research themes of the ${site.name} at ${site.institution.name}: environmental toxicology, spatial liver biology, genetic susceptibility and computational science.`;
+---
+<BaseLayout title="Research" {description} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs), ...themes.map(themeNode)]}>
+  <div class="container page-head">
+    <Breadcrumbs items={crumbs} />
+    <h1>Research</h1>
+    <p class="lede">{site.description}</p>
+  </div>
+  <section class="container section-tight" aria-label="Research themes">
+    {themes.length > 0 ? (
+      <div class="grid grid-2">{themes.map((t, i) => <ResearchCard theme={t} index={i} headingLevel="h2" />)}</div>
+    ) : (
+      <p class="faint">No research theme records yet. Add them in <code>src/content/research/</code> (template: <code>docs/templates/research-theme.md</code>).</p>
+    )}
+  </section>
+</BaseLayout>
+<style>
+  .page-head { display: grid; gap: var(--sp-4); padding-block: var(--sp-8) var(--sp-7); }
+  .section-tight { padding-bottom: var(--sp-8); }
+  .grid-2 { gap: var(--sp-8) var(--sp-6); }
+</style>

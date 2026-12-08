@@ -1,0 +1,6 @@
+---
+import MarkdownPage from '../../components/MarkdownPage.astro';
+import * as page from '../../data/pages/fair-science.md';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Data & Tools', path: '/data-tools/' }, { name: 'FAIR science', path: '/data-tools/fair-science/' }];
+---
+<MarkdownPage {page} {crumbs} />

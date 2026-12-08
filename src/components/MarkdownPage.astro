@@ -1,0 +1,26 @@
+---
+/** Simple page whose text lives in a Markdown file under src/data/pages/. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import ReviewNote from './ReviewNote.astro';
+import { breadcrumbNode } from '../lib/jsonld';
+interface Props {
+  page: { frontmatter: Record<string, any>; Content: any };
+  crumbs: { name: string; path: string }[];
+}
+const { page, crumbs } = Astro.props;
+const { title, description, review = 'draft' } = page.frontmatter as { title: string; description: string; review?: 'placeholder' | 'draft' | 'approved' };
+const { Content } = page;
+---
+<BaseLayout {title} {description} jsonld={[breadcrumbNode(crumbs)]}>
+  <article class="container md-page">
+    <Breadcrumbs items={crumbs} />
+    <h1>{title}</h1>
+    <ReviewNote status={review} />
+    <div class="prose"><Content /></div>
+    <slot />
+  </article>
+</BaseLayout>
+<style>
+  .md-page { display: grid; gap: var(--sp-5); padding-block: var(--sp-8); justify-items: start; }
+</style>

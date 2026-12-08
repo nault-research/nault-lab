@@ -1,0 +1,96 @@
+---
+/**
+ * Base layout: document head (SEO, social, verification, JSON-LD),
+ * skip link, header, main landmark, footer.
+ *
+ * Every page passes a unique `title` and `description`. Extra JSON-LD
+ * nodes go in `jsonld`; the WebSite/lab/institution graph is always added.
+ */
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource-variable/instrument-sans';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site, canonical, stripBase, isIndexable, DEPLOY_ENV, url } from '../lib/site';
+import { graph, websiteNode, labNode, institutionNodes, webPageNode } from '../lib/jsonld';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Root-relative canonical path; defaults to the current path. */
+  path?: string;
+  ogType?: 'website' | 'article' | 'profile';
+  ogImage?: string;
+  jsonld?: Record<string, unknown>[];
+  pageType?: string;
+  noindex?: boolean;
+  /** Extra <meta> tags (e.g. Highwire citation_* tags on publication pages). */
+  meta?: { name: string; content: string }[];
+}
+
+const {
+  title, description, ogType = 'website', ogImage, jsonld = [], pageType = 'WebPage', noindex = false, meta = [],
+} = Astro.props;
+const path = Astro.props.path ?? stripBase(Astro.url.pathname);
+const canonicalUrl = canonical(path);
+const isHome = path === '/';
+const fullTitle = isHome ? `${site.name} | ${site.pi.name} | ${site.institution.name}` : `${title} | ${site.name}`;
+const robots = isIndexable && !noindex ? 'index, follow' : 'noindex, nofollow';
+const ld = graph([websiteNode(), labNode(), ...institutionNodes(), webPageNode(path, fullTitle, description, pageType), ...jsonld]);
+---
+<!doctype html>
+<html lang={site.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#0a0f0e" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="deploy-env" content={DEPLOY_ENV} />
+    <link rel="icon" href={url('/icons/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+    <link rel="alternate" type="application/json" title="Publications (JSON)" href={url('/publications.json')} />
+
+    <!-- Open Graph / social -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={isHome ? site.name : title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={site.locale} />
+    {ogImage && <meta property="og:image" content={canonical(ogImage)} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={isHome ? site.name : title} />
+    <meta name="twitter:description" content={description} />
+
+    {meta.map((m) => <meta name={m.name} content={m.content} />)}
+
+    {isIndexable && site.verification.google && <meta name="google-site-verification" content={site.verification.google} />}
+    {isIndexable && site.verification.bing && <meta name="msvalidate.01" content={site.verification.bing} />}
+
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {DEPLOY_ENV !== 'production' && (
+      <div class="env-banner" role="note">
+        Development preview ({DEPLOY_ENV}) — not indexed by search engines. Content marked “draft” or “placeholder” is awaiting investigator review.
+      </div>
+    )}
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .env-banner { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.03em; text-align: center; padding: 0.4rem var(--gutter); background: #2a2213; color: var(--c-amber); border-bottom: 1px solid rgb(220 170 98 / 0.3); }
+  main:focus { outline: none; }
+</style>

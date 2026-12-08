@@ -1,0 +1,89 @@
+---
+/**
+ * Publication list. The complete list is in the HTML; the filter form is
+ * hidden until JavaScript runs, then filters the existing items in place.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PublicationItem from '../../components/PublicationItem.astro';
+import { site, url } from '../../lib/site';
+import { getPublications, getThemes, typeLabels } from '../../lib/content';
+import { breadcrumbNode } from '../../lib/jsonld';
+
+const [pubs, themes] = await Promise.all([getPublications(), getThemes()]);
+const themeNames = Object.fromEntries(themes.map((t) => [t.id, t.data.shortTitle]));
+const years = [...new Set(pubs.map((p) => p.data.year))].sort((a, b) => b - a);
+const types = [...new Set(pubs.map((p) => p.data.type))];
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Publications', path: '/publications/' }];
+const description = `Peer-reviewed publications and preprints from the ${site.name} (${site.pi.name}, ${site.institution.name}) on liver toxicology, single-cell and spatial omics, and computational toxicology.`;
+---
+<BaseLayout title="Publications" {description} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs)]}>
+  <div class="container page-head">
+    <Breadcrumbs items={crumbs} />
+    <h1>Publications</h1>
+    <p class="lede">
+      {pubs.length} record{pubs.length === 1 ? '' : 's'}. Download as
+      <a href={url('/publications.bib')}>BibTeX</a> or <a href={url('/publications.json')}>JSON</a>.
+    </p>
+  </div>
+
+  <div class="container">
+    <form class="filters" data-filters hidden aria-label="Filter publications">
+      <label>Year
+        <select name="year"><option value="">All years</option>{years.map((y) => <option value={y}>{y}</option>)}</select>
+      </label>
+      <label>Theme
+        <select name="theme"><option value="">All themes</option>{themes.map((t) => <option value={t.id}>{t.data.shortTitle}</option>)}</select>
+      </label>
+      <label>Type
+        <select name="type"><option value="">All types</option>{types.map((t) => <option value={t}>{typeLabels[t]}</option>)}</select>
+      </label>
+      <label class="check"><input type="checkbox" name="featured" /> Featured only</label>
+      <p class="count mono" aria-live="polite" data-count></p>
+    </form>
+
+    {pubs.length > 0 ? (
+      <ul class="pub-list" data-pub-list>
+        {pubs.map((p) => <PublicationItem pub={p} themeNames={themeNames} headingLevel="h2" />)}
+      </ul>
+    ) : (
+      <p class="faint">No publication records yet. Add them in <code>src/content/publications/</code> (template: <code>docs/templates/publication.md</code>).</p>
+    )}
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-pub-list] > li')];
+  const count = document.querySelector('[data-count]');
+  if (form && items.length) {
+    form.hidden = false;
+    const apply = () => {
+      const f = new FormData(form);
+      const year = f.get('year'), theme = f.get('theme'), type = f.get('type'), featured = f.get('featured');
+      let shown = 0;
+      for (const li of items) {
+        const ok =
+          (!year || li.dataset.year === year) &&
+          (!theme || (li.dataset.themes ?? '').split(' ').includes(String(theme))) &&
+          (!type || li.dataset.type === type) &&
+          (!featured || li.dataset.featured === 'true');
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      if (count) count.textContent = `Showing ${shown} of ${items.length}`;
+    };
+    form.addEventListener('change', apply);
+    apply();
+  }
+</script>
+
+<style>
+  .page-head { display: grid; gap: var(--sp-4); padding-block: var(--sp-8) var(--sp-6); }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-5); align-items: end; padding: var(--sp-5); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); margin-bottom: var(--sp-6); }
+  .filters label { display: grid; gap: 0.3rem; font-size: var(--fs-xs); font-family: var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-faint); }
+  .filters select { background: var(--c-bg); border: 1px solid var(--c-line-strong); border-radius: var(--radius); padding: 0.45rem 0.6rem; font-family: var(--font-sans); font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; color: var(--c-text); }
+  .filters .check { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.5rem; }
+  .count { margin-left: auto; color: var(--c-muted); padding-bottom: 0.5rem; }
+  .pub-list { list-style: none; padding: 0; padding-bottom: var(--sp-8); }
+</style>

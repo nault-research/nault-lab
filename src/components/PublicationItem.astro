@@ -1,0 +1,45 @@
+---
+/** One entry in the publication list. data-* attributes drive the optional filter script. */
+import { url } from '../lib/site';
+import { authorList } from '../lib/citations';
+import { typeLabels, type Publication } from '../lib/content';
+interface Props { pub: Publication; themeNames?: Record<string, string>; headingLevel?: 'h2' | 'h3' }
+const { pub, themeNames = {}, headingLevel = 'h3' } = Astro.props;
+const d = pub.data;
+const H = headingLevel;
+---
+<li
+  class="pub"
+  data-year={d.year}
+  data-themes={d.themes.join(' ')}
+  data-type={d.type}
+  data-featured={String(d.featured)}
+>
+  <p class="pub-meta mono"><span class="yr">{d.year}</span> · {typeLabels[d.type]}{d.status !== 'published' && <> · <strong>{d.status === 'preprint' ? 'Preprint (not peer reviewed)' : 'In press'}</strong></>}</p>
+  <H class="pub-title"><a href={url(`/publications/${pub.id}/`)}>{d.title.replace(/\.$/, '')}</a></H>
+  <p class="pub-authors">{authorList(d.authors)}</p>
+  <p class="pub-venue">
+    <em>{d.journal}</em>{d.volume && <>, {d.volume}</>}{d.issue && <>({d.issue})</>}{d.pages && <>: {d.pages}</>}
+    {d.doi && <> · <a href={`https://doi.org/${d.doi}`} rel="noopener">doi:{d.doi}</a></>}
+    {d.pmid && <> · <a href={`https://pubmed.ncbi.nlm.nih.gov/${d.pmid}/`} rel="noopener">PMID {d.pmid}</a></>}
+  </p>
+  {d.themes.length > 0 && (
+    <ul class="tags" aria-label="Research themes">
+      {d.themes.map((t) => <li class="tag">{themeNames[t] ?? t}</li>)}
+    </ul>
+  )}
+</li>
+<style>
+  .pub { display: grid; gap: 0.35rem; padding-block: var(--sp-5); border-top: 1px solid var(--c-line); }
+  .pub-meta { color: var(--c-faint); font-size: var(--fs-xs); letter-spacing: 0.04em; }
+  .pub-meta strong { color: var(--c-amber); font-weight: 500; }
+  .yr { color: var(--c-muted); }
+  .pub-title { font-family: var(--font-serif); font-weight: 400; font-size: 1.3rem; line-height: 1.3; }
+  .pub-title a { text-decoration: none; }
+  .pub-title a:hover { text-decoration: underline; text-decoration-color: var(--c-line-strong); }
+  .pub-authors { font-size: var(--fs-sm); color: var(--c-muted); }
+  .pub-venue { font-size: var(--fs-sm); color: var(--c-faint); }
+  .pub-venue a { color: var(--c-faint); }
+  .tags { margin-top: var(--sp-2); }
+  .pub[hidden] { display: none; }
+</style>

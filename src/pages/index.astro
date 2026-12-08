@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SciImage from '../components/SciImage.astro';
+import ResearchCard from '../components/ResearchCard.astro';
+import FeaturedPublication from '../components/FeaturedPublication.astro';
+import PersonCard from '../components/PersonCard.astro';
+import { site, url } from '../lib/site';
+import { getThemes, getFeaturedPublications, getPeople, getResources } from '../lib/content';
+import home from '../data/home.yaml?raw';
+import { parse } from 'yaml';
+
+/** Editable homepage copy lives in src/data/home.yaml. */
+const copy = parse(home);
+const themes = await getThemes();
+const featured = await getFeaturedPublications(3);
+const people = (await getPeople()).filter((p) => p.data.current);
+const resources = await getResources();
+const pi = people.find((p) => p.id === site.pi.id);
+---
+<BaseLayout title={site.name} description={site.description} ogType="website">
+  <!-- A. Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-media">
+      <SciImage
+        alt="Multiplex immunofluorescence image of liver tissue"
+        label="Multiplex liver immunofluorescence — panoramic"
+        modality="immunofluorescence"
+        ratio="21/9"
+        priority
+        decorative
+      />
+    </div>
+    <div class="container hero-content">
+      <p class="eyebrow"><span class="dot" style="--dot: var(--c-cyan)"></span>{site.name} · {site.institution.name}</p>
+      <h1 id="hero-title" class="display">{copy.hero.title}</h1>
+      <p class="tagline">{site.tagline}</p>
+      <p class="lede">{copy.hero.intro || site.description}</p>
+      <p class="identity faint">
+        Led by <a href={url(`/people/${site.pi.id}/`)}>{site.pi.name}, {site.pi.honorificSuffix}</a>, {site.pi.jobTitle} in the{' '}
+        <a href={site.department.url}>{site.department.name}</a> at <a href={site.institution.url}>{site.institution.name}</a>.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href={url('/research/')}>Our research</a>
+        <a class="btn" href={url('/publications/')}>Publications</a>
+      </div>
+      <div class="zone-axis" aria-hidden="true">
+        <span>Portal triad</span><span class="axis"><i></i><i></i><i></i></span><span>Central vein</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- B. Research themes -->
+  <section class="section" aria-labelledby="themes-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Research</p>
+        <h2 id="themes-title">Research themes</h2>
+      </div>
+      {themes.length > 0 ? (
+        <div class="grid grid-4">
+          {themes.map((t, i) => <ResearchCard theme={t} index={i} />)}
+        </div>
+      ) : (
+        <p class="empty">Research themes will appear here once theme records are added to <code>src/content/research/</code>.</p>
+      )}
+    </div>
+  </section>
+
+  <!-- C. Featured discoveries -->
+  <section class="section" aria-labelledby="featured-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Publications</p>
+        <h2 id="featured-title">Featured discoveries</h2>
+      </div>
+      {featured.length > 0 ? (
+        <div class="grid grid-3">{featured.map((p) => <FeaturedPublication pub={p} />)}</div>
+      ) : (
+        <p class="empty">Publications marked <code>featured: true</code> will appear here.</p>
+      )}
+      <p class="more"><a class="arrow-link" href={url('/publications/')}>All publications</a></p>
+    </div>
+  </section>
+
+  <!-- D. Research philosophy -->
+  <section class="section" aria-labelledby="values-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Approach</p>
+        <h2 id="values-title">Research philosophy</h2>
+      </div>
+      <ul class="values">
+        {copy.values.map((v: { title: string; text: string }, i: number) => (
+          <li>
+            <span class="v-num mono">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{v.title}</h3>
+            {v.text && <p class="muted">{v.text}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- E. Data and computational resources -->
+  <section class="section split" aria-labelledby="data-title">
+    <div class="container split-grid">
+      <div class="section-head">
+        <p class="eyebrow">Data &amp; Tools</p>
+        <h2 id="data-title">Data and computational resources</h2>
+        {copy.data.text && <p>{copy.data.text}</p>}
+        <p><a class="arrow-link" href={url('/data-tools/')}>Datasets, software and data exploration</a></p>
+        {resources.length > 0 && <p class="faint small">{resources.length} public resource{resources.length === 1 ? '' : 's'} listed.</p>}
+      </div>
+      <SciImage alt="Single-cell transcriptomic UMAP" label="Single-cell transcriptomic UMAP — landscape" modality="umap" ratio="16/10" decorative />
+    </div>
+  </section>
+
+  <!-- F. People and opportunities -->
+  <section class="section" aria-labelledby="people-title">
+    <div class="container split-grid">
+      <div class="section-head">
+        <p class="eyebrow">People</p>
+        <h2 id="people-title">People and opportunities</h2>
+        {copy.people.text && <p>{copy.people.text}</p>}
+        <p><a class="arrow-link" href={url('/people/')}>Meet the team</a></p>
+      </div>
+      {pi ? <div class="pi-card"><PersonCard person={pi} /></div> : (
+        <SciImage alt="Laboratory group photograph" label="Laboratory group photograph — landscape" modality="group" ratio="16/10" decorative />
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--c-line); }
+  .hero-media { position: absolute; inset: 0; opacity: 0.55; }
+  .hero-media :global(.sci-image), .hero-media :global(.placeholder), .hero-media :global(img) { height: 100%; aspect-ratio: auto; border-radius: 0; border: 0; }
+  .hero-media :global(.ph-label) { position: absolute; right: 0; bottom: 0; text-align: right; }
+  /* Scrim keeps text legible over any future image; the solid background guarantees contrast if the image is missing. */
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--c-bg) 25%, rgb(10 15 14 / 0.55) 70%, rgb(10 15 14 / 0.2)); pointer-events: none; }
+  .hero-content { position: relative; z-index: 1; padding-block: clamp(5rem, 12vw, 10rem) clamp(4rem, 8vw, 7rem); display: grid; gap: var(--sp-5); justify-items: start; }
+  .hero h1 { font-size: var(--fs-display); max-width: 14ch; }
+  .tagline { font-family: var(--font-mono); font-size: var(--fs-sm); letter-spacing: 0.08em; color: var(--c-cyan); }
+  .identity { font-size: var(--fs-sm); max-width: var(--w-prose); }
+  .identity a { color: var(--c-muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-2); }
+  .zone-axis { margin-top: var(--sp-6); display: flex; align-items: center; gap: var(--sp-3); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-faint); }
+  .axis { display: inline-grid; grid-template-columns: repeat(3, 3.5rem); gap: 3px; }
+  .axis i { height: 3px; border-radius: 2px; }
+  .axis i:nth-child(1) { background: var(--c-cyan); } .axis i:nth-child(2) { background: var(--c-violet); } .axis i:nth-child(3) { background: var(--c-amber); }
+
+  .empty { color: var(--c-faint); font-size: var(--fs-sm); border: 1px dashed var(--c-line-strong); padding: var(--sp-5); border-radius: var(--radius); }
+  code { font-family: var(--font-mono); font-size: 0.9em; color: var(--c-muted); }
+  .more { margin-top: var(--sp-6); }
+  .values { list-style: none; padding: 0; display: grid; gap: var(--sp-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .values li { border-top: 1px solid var(--c-line-strong); padding-top: var(--sp-4); display: grid; gap: var(--sp-2); }
+  .values h3 { font-family: var(--font-serif); font-weight: 400; font-size: var(--fs-lg); }
+  .v-num { color: var(--c-faint); }
+  .split-grid { display: grid; gap: var(--sp-7); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: center; }
+  .split-grid .section-head { margin-bottom: 0; }
+  .small { font-size: var(--fs-xs); }
+  .pi-card { max-width: 20rem; justify-self: center; width: 100%; }
+</style>

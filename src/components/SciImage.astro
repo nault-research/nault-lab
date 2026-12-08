@@ -1,0 +1,133 @@
+---
+/**
+ * Scientific image with a built-in placeholder.
+ *
+ * While `src` is empty a coloured placeholder of the same aspect ratio is
+ * rendered, labelled with the intended future image. Adding `src` (a file in
+ * /public/images/) swaps in the real image without changing the layout.
+ *
+ *   <SciImage alt="…" label="Multiplex liver immunofluorescence — panoramic"
+ *             modality="immunofluorescence" ratio="21/9" />
+ */
+import { url } from '../lib/site';
+
+interface Props {
+  src?: string;
+  alt: string;
+  label?: string;
+  modality?: string;
+  ratio?: string;
+  caption?: string;
+  credit?: string;
+  width?: number;
+  height?: number;
+  sizes?: string;
+  /** Set true for above-the-fold images (eager loading, high priority). */
+  priority?: boolean;
+  class?: string;
+  /** Decorative placeholders are hidden from assistive technology. */
+  decorative?: boolean;
+}
+
+const {
+  src, alt, label, modality = 'generic', ratio = '16/9', caption, credit,
+  width, height, sizes = '(min-width: 76rem) 76rem, 100vw', priority = false,
+  class: className, decorative = false,
+} = Astro.props;
+
+const [rw, rh] = ratio.split('/').map(Number);
+const w = width ?? 1600;
+const h = height ?? Math.round((w * rh) / rw);
+const hasFigcaption = !!(caption || credit);
+const Tag = hasFigcaption ? 'figure' : 'div';
+---
+<Tag class:list={['sci-image', className]} style={`--ratio:${ratio}`}>
+  {src ? (
+    <img
+      src={url(src)}
+      alt={alt}
+      width={w}
+      height={h}
+      sizes={sizes}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+      fetchpriority={priority ? 'high' : 'auto'}
+    />
+  ) : (
+    <div
+      class="placeholder"
+      data-modality={modality}
+      data-image-placeholder={label ?? alt}
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : `Image placeholder: ${alt}`}
+      aria-hidden={decorative ? 'true' : undefined}
+    >
+      <span class="ph-label">
+        <span class="ph-kind">Image placeholder</span>
+        <span>{label ?? alt}</span>
+      </span>
+    </div>
+  )}
+  {hasFigcaption && (
+    <figcaption>
+      {caption}
+      {credit && <span class="credit">{caption ? ' ' : ''}Image: {credit}</span>}
+    </figcaption>
+  )}
+</Tag>
+
+<style>
+  .sci-image { position: relative; margin: 0; }
+  img, .placeholder {
+    width: 100%;
+    aspect-ratio: var(--ratio);
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--m-generic);
+  }
+  .placeholder {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    border: 1px solid var(--c-line);
+    background-color: var(--ph, var(--m-generic));
+    /* Fine reticle: a quiet nod to a microscope field, not decoration for its own sake. */
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .placeholder::before {
+    /* Channel indicator: a short coloured bar keyed to the imaging modality. */
+    content: '';
+    position: absolute;
+    top: 0.9rem; left: 0.9rem;
+    width: 1.8rem; height: 3px; border-radius: 2px;
+    background: var(--ph-accent, var(--c-faint));
+    opacity: 0.85;
+  }
+  .ph-label {
+    position: relative;
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.85rem 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: rgb(236 230 218 / 0.72);
+    letter-spacing: 0.02em;
+  }
+  .ph-kind { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.64rem; color: rgb(236 230 218 / 0.5); }
+  [data-modality='immunofluorescence'] { --ph: var(--m-immunofluorescence); --ph-accent: var(--c-violet); }
+  [data-modality='histology'] { --ph: var(--m-histology); --ph-accent: var(--c-magenta); }
+  [data-modality='zonation'] { --ph: var(--m-zonation); --ph-accent: var(--c-amber); }
+  [data-modality='umap'] { --ph: var(--m-umap); --ph-accent: var(--c-violet); }
+  [data-modality='spatial'] { --ph: var(--m-spatial); --ph-accent: var(--c-teal); }
+  [data-modality='network'] { --ph: var(--m-network); --ph-accent: var(--c-cyan); }
+  [data-modality='portrait'] { --ph: var(--m-portrait); }
+  [data-modality='group'] { --ph: var(--m-group); }
+  [data-modality='abstract'] { --ph: var(--m-abstract); --ph-accent: var(--c-cyan); }
+  figcaption { margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--c-muted); max-width: var(--w-prose); }
+  .credit { color: var(--c-faint); }
+</style>

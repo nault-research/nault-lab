@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ReviewNote from '../../components/ReviewNote.astro';
+import { site, url } from '../../lib/site';
+import { getNews } from '../../lib/content';
+import { breadcrumbNode } from '../../lib/jsonld';
+
+const items = await getNews();
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'News', path: '/news/' }];
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<BaseLayout title="News" description={`News and announcements from the ${site.name} at ${site.institution.name}.`} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs)]}>
+  <div class="container page-head">
+    <Breadcrumbs items={crumbs} />
+    <h1>News</h1>
+  </div>
+  <div class="container">
+    {items.length === 0 && <p class="faint">No news items yet. Add them in <code>src/content/news/</code> (template: <code>docs/templates/news.md</code>).</p>}
+    <ul class="news">
+      {items.map((n) => (
+        <li>
+          <time class="mono faint" datetime={n.data.date.toISOString().slice(0, 10)}>{fmt(n.data.date)}</time>
+          <h2><a href={url(`/news/${n.id}/`)}>{n.data.title}</a></h2>
+          <p class="muted">{n.data.description}</p>
+          <ReviewNote status={n.data.review} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
+<style>
+  .page-head { display: grid; gap: var(--sp-4); padding-block: var(--sp-8) var(--sp-6); }
+  .news { list-style: none; padding: 0 0 var(--sp-8); }
+  .news li { display: grid; gap: var(--sp-2); padding-block: var(--sp-5); border-top: 1px solid var(--c-line); justify-items: start; }
+  .news h2 { font-size: var(--fs-md); }
+  .news a { text-decoration: none; }
+</style>

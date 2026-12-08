@@ -1,0 +1,15 @@
+---
+/**
+ * Visible marker for content that is not yet approved for public release.
+ * Renders nothing for approved content. Production builds refuse to run
+ * while non-approved content exists (scripts/validate-content.mjs).
+ */
+interface Props { status: 'placeholder' | 'draft' | 'approved' }
+const { status } = Astro.props;
+const text = {
+  placeholder: 'Development placeholder — not factual content',
+  draft: 'Draft — awaiting investigator review',
+  approved: '',
+}[status];
+---
+{status !== 'approved' && <p class="review-note" data-review={status}>{text}</p>}

@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Design tokens — the single source of truth for the visual identity.
+   Palette: near-black with a green undertone (tissue section on a dark
+   microscope stage), warm-white type, and muted fluorescence channels.
+   Change colours here; never hard-code them in components.
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --c-bg: #0a0f0e;
+  --c-bg-raised: #0f1614;
+  --c-surface: #131c19;
+  --c-surface-2: #1a2420;
+  --c-line: rgb(232 226 214 / 0.11);
+  --c-line-strong: rgb(232 226 214 / 0.22);
+
+  /* Type (contrast on --c-bg: text 15.9:1, muted 8.6:1, faint 5.0:1) */
+  --c-text: #ece6da;
+  --c-muted: #b4aea1;
+  --c-faint: #8d897f;
+
+  /* Fluorescence channels (muted, never neon) */
+  --c-cyan: #6cc3cf;
+  --c-teal: #5db39d;
+  --c-magenta: #d17db6;
+  --c-violet: #9d93e6;
+  --c-amber: #dcaa62;
+  --c-focus: #f1d48a;
+
+  /* Placeholder modality fills (deep, desaturated) */
+  --m-immunofluorescence: #1c2140;
+  --m-histology: #3a2232;
+  --m-zonation: #2f2a1a;
+  --m-umap: #261f3d;
+  --m-spatial: #14302b;
+  --m-network: #12293a;
+  --m-portrait: #23272a;
+  --m-group: #252622;
+  --m-abstract: #1d2531;
+  --m-generic: #1b211f;
+
+  /* Typography */
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1.0625rem;
+  --fs-md: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+  --fs-lg: clamp(1.45rem, 1.2rem + 1vw, 1.95rem);
+  --fs-xl: clamp(2rem, 1.5rem + 2.2vw, 3.2rem);
+  --fs-display: clamp(2.6rem, 1.6rem + 4.6vw, 5.6rem);
+
+  --lh-tight: 1.08;
+  --lh-snug: 1.3;
+  --lh-body: 1.65;
+
+  /* Space & layout */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4.5rem;
+  --sp-9: clamp(4.5rem, 3rem + 6vw, 8rem);
+
+  --w-content: 76rem;
+  --w-prose: 42rem;
+  --gutter: clamp(1.25rem, 0.8rem + 2.4vw, 3rem);
+
+  --radius: 3px;
+  --header-h: 4.25rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

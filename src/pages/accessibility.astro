@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site } from '../lib/site';
+import { breadcrumbNode } from '../lib/jsonld';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Accessibility', path: '/accessibility/' }];
+---
+<BaseLayout title="Accessibility" description={`Accessibility statement for the ${site.name} website.`} jsonld={[breadcrumbNode(crumbs)]}>
+  <article class="container a-page">
+    <Breadcrumbs items={crumbs} />
+    <h1>Accessibility</h1>
+    <div class="prose">
+      <p>This website aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.</p>
+      <h2>What we have done</h2>
+      <ul>
+        <li>All content is plain HTML and readable without JavaScript.</li>
+        <li>Pages use semantic headings and landmarks, and include a “skip to content” link.</li>
+        <li>Navigation, filters and menus work with a keyboard and show a visible focus indicator.</li>
+        <li>Text and background colours are chosen to meet AA contrast ratios.</li>
+        <li>Images have text alternatives; decorative images are hidden from screen readers.</li>
+        <li>Animation is minimal and respects the “reduce motion” system setting.</li>
+      </ul>
+      <h2>Feedback</h2>
+      <p>If you find a barrier on this site, please let us know through the contact details on the <a href={(site.profiles.institutional as { url: string }).url}>MSU profile</a>. Michigan State University's digital accessibility policy is described at <a href="https://webaccess.msu.edu">webaccess.msu.edu</a>.</p>
+    </div>
+  </article>
+</BaseLayout>
+<style>.a-page { display: grid; gap: var(--sp-5); padding-block: var(--sp-8); }</style>

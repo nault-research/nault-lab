@@ -1,0 +1,30 @@
+---
+import SciImage from './SciImage.astro';
+import { url } from '../lib/site';
+import type { Theme } from '../lib/content';
+interface Props { theme: Theme; index?: number; headingLevel?: 'h2' | 'h3' }
+const { theme, index, headingLevel = 'h3' } = Astro.props;
+const d = theme.data;
+const H = headingLevel;
+---
+<article class="r-card" data-accent={d.accent}>
+  <SciImage {...d.hero} ratio="4/3" decorative />
+  <div class="body">
+    <p class="eyebrow"><span class="dot" style="--dot: var(--accent)"></span>{index !== undefined ? `Theme ${String(index + 1).padStart(2, '0')}` : 'Research theme'}</p>
+    <H class="title"><a href={url(`/research/${theme.id}/`)}>{d.shortTitle}</a></H>
+    <p class="muted">{d.description}</p>
+    <span class="arrow-link" aria-hidden="true">Explore the theme</span>
+  </div>
+</article>
+<style>
+  .r-card { position: relative; display: grid; gap: var(--sp-4); border-top: 2px solid var(--accent); padding-top: var(--sp-4); }
+  .body { display: grid; gap: var(--sp-3); }
+  .title { font-family: var(--font-serif); font-weight: 400; font-size: var(--fs-lg); line-height: 1.15; }
+  .title a { text-decoration: none; }
+  /* Whole card is clickable via the heading link; keeps one link per card for screen readers. */
+  .title a::after { content: ''; position: absolute; inset: 0; }
+  .r-card:hover .arrow-link::after { transform: translateX(3px); }
+  .r-card:focus-within { outline: 2px solid var(--c-focus); outline-offset: 6px; }
+  .title a:focus-visible { outline: none; }
+  p.muted { font-size: var(--fs-sm); }
+</style>

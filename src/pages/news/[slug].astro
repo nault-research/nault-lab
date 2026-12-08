@@ -1,0 +1,38 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ReviewNote from '../../components/ReviewNote.astro';
+import SciImage from '../../components/SciImage.astro';
+import { getNews, type NewsItem } from '../../lib/content';
+import { breadcrumbNode, ids } from '../../lib/jsonld';
+import { canonical } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return (await getNews()).map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+const { item } = Astro.props as { item: NewsItem };
+const d = item.data;
+const { Content } = await render(item);
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'News', path: '/news/' }, { name: d.title, path: `/news/${item.id}/` }];
+const article = {
+  '@type': 'NewsArticle',
+  headline: d.title.slice(0, 110),
+  datePublished: d.date.toISOString().slice(0, 10),
+  publisher: { '@id': ids.lab },
+  mainEntityOfPage: canonical(`/news/${item.id}/`),
+};
+---
+<BaseLayout title={d.title} description={d.description} ogType="article" jsonld={[breadcrumbNode(crumbs), article]}>
+  <article class="container n-page">
+    <Breadcrumbs items={crumbs} />
+    <time class="mono faint" datetime={d.date.toISOString().slice(0, 10)}>{d.date.toISOString().slice(0, 10)}</time>
+    <h1>{d.title}</h1>
+    <ReviewNote status={d.review} />
+    {d.image && <SciImage {...d.image} />}
+    <div class="prose"><Content /></div>
+  </article>
+</BaseLayout>
+<style>
+  .n-page { display: grid; gap: var(--sp-4); padding-block: var(--sp-8); justify-items: start; }
+</style>

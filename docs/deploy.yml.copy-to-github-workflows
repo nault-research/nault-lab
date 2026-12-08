@@ -1,0 +1,79 @@
+# Builds the site and publishes it to GitHub Pages on every push to `main`.
+#
+# One-time setup: repository Settings → Pages → Source → "GitHub Actions".
+#
+# This deploys a PREVIEW (DEPLOY_ENV=preview): every page carries
+# `noindex` and robots.txt disallows all crawlers, so the github.io copy never
+# competes with www.rancenault.com in search results. Switching to production
+# (DEPLOY_ENV=production + custom domain) needs investigator approval — see
+# docs/deployment.md.
+name: Build and deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Read GitHub Pages address
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Validate content
+        run: npm run validate
+
+      - name: Type-check
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+        env:
+          DEPLOY_ENV: preview
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - name: Check built site
+        run: npm run check:dist
+        env:
+          DEPLOY_ENV: preview
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

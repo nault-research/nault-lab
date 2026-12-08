@@ -1,0 +1,100 @@
+# ---------------------------------------------------------------------------
+# Site-wide configuration — the single source of truth for identity,
+# navigation, identifiers, contact details and crawler policy.
+#
+# RULE: only enter verified information. Leave a value as `null` until the
+# investigator has confirmed it. `null` values are simply not rendered.
+# ---------------------------------------------------------------------------
+
+# Canonical production origin. Canonical URLs, sitemap entries and JSON-LD
+# @id values are always built from this origin, even in preview builds.
+origin: "https://www.rancenault.com"
+
+name: "Nault Lab"
+legalName: "Nault Laboratory, Department of Pharmacology and Toxicology, Michigan State University"
+tagline: "Environmental Toxicology · Spatial Biology · Precision Health"
+description: >-
+  The Nault Lab at Michigan State University, led by Dr. Rance Nault, studies how
+  environmental exposures and genetic diversity shape cellular and spatial
+  heterogeneity in the liver and contribute to cardiometabolic disease, using
+  single-cell and spatial omics, toxicology and computational methods.
+language: "en"
+locale: "en_US"
+
+# Principal investigator. Must match src/content/people/rance-nault.md (id).
+pi:
+  id: "rance-nault"
+  name: "Rance Nault"
+  honorificSuffix: "PhD"
+  jobTitle: "Assistant Professor"
+
+institution:
+  name: "Michigan State University"
+  url: "https://msu.edu"
+  # ROR identifier for Michigan State University (listed on the PI's MSU profile).
+  ror: "https://ror.org/05hs6h993"
+department:
+  name: "Department of Pharmacology and Toxicology"
+  url: "https://phmtox.msu.edu"
+
+# Contact details. Leave null until confirmed by the investigator.
+contact:
+  email: null            # e.g. "lab@msu.edu" — NOT YET VERIFIED
+  phone: null            # public sources disagree; confirm before adding
+  address:
+    streetAddress: null  # public sources list both B403 and B439 Life Sciences; confirm
+    locality: "East Lansing"
+    region: "MI"
+    postalCode: "48824"
+    country: "US"
+
+# Public academic profiles. Only verified URLs.
+profiles:
+  institutional:
+    label: "MSU Pharmacology & Toxicology profile"
+    url: "https://phmtox.msu.edu/people/naultran"
+  institutionalSecondary:
+    label: "MSU College of Agriculture & Natural Resources profile"
+    url: "https://www.canr.msu.edu/people/rance-nault"
+  iit:
+    label: "MSU Institute for Integrative Toxicology directory"
+    url: "https://iit.msu.edu/directory/nault_rance.html"
+  orcid: null            # e.g. "https://orcid.org/0000-0000-0000-0000" — NOT YET VERIFIED
+  googleScholar: null    # NOT YET VERIFIED
+  github: null           # NOT YET VERIFIED (lab or personal organisation)
+  pubmed:
+    label: "PubMed author search"
+    url: "https://pubmed.ncbi.nlm.nih.gov/?term=Nault+R%5BAuthor%5D"
+
+# Primary navigation (order matters). Paths are relative to the site root.
+nav:
+  - { label: "Research", href: "/research/" }
+  - { label: "Publications", href: "/publications/" }
+  - { label: "People", href: "/people/" }
+  - { label: "Data & Tools", href: "/data-tools/" }
+  - { label: "Collaborations", href: "/collaborations/" }
+  - { label: "News", href: "/news/" }
+
+# Search-engine verification. Paste tokens supplied by the investigator only.
+verification:
+  google: null   # Google Search Console "google-site-verification" content value
+  bing: null     # Bing Webmaster Tools "msvalidate.01" content value
+
+# Crawler policy used to generate /robots.txt in production builds.
+# Preview and development builds always disallow all crawlers.
+# Sources: support.claude.com/en/articles/8896518, developers.openai.com/api/docs/bots,
+# developers.google.com/search/docs/crawling-indexing/google-common-crawlers
+crawlers:
+  # Conventional search engines.
+  search: { allow: true, agents: ["Googlebot", "Bingbot", "DuckDuckBot", "Applebot"] }
+  # AI search / retrieval crawlers (index pages so AI answers can cite them).
+  aiSearch: { allow: true, agents: ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot"] }
+  # User-initiated AI fetchers (a person asked an assistant to read a page).
+  aiUser: { allow: true, agents: ["ChatGPT-User", "Claude-User", "Perplexity-User"] }
+  # AI model-training crawlers. INVESTIGATOR DECISION — see docs/seo-ai-discoverability.md.
+  # null = no decision yet: no agent-specific rule is emitted, so the general
+  # `User-agent: *` rule applies. true = explicitly allow; false = opt out.
+  aiTraining: { allow: null, agents: ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "CCBot"] }
+
+# Experimental: generate /llms.txt. Remove or set false to disable.
+llmsTxt: true

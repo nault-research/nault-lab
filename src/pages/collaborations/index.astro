@@ -1,0 +1,6 @@
+---
+import MarkdownPage from '../../components/MarkdownPage.astro';
+import * as page from '../../data/pages/collaborations.md';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Collaborations', path: '/collaborations/' }];
+---
+<MarkdownPage {page} {crumbs} />

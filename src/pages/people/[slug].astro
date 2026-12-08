@@ -1,0 +1,82 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SciImage from '../../components/SciImage.astro';
+import ReviewNote from '../../components/ReviewNote.astro';
+import PublicationItem from '../../components/PublicationItem.astro';
+import { site, url, verifiedProfiles } from '../../lib/site';
+import { getPeople, getPublications, getThemes, type Person } from '../../lib/content';
+import { authorName } from '../../lib/citations';
+import { breadcrumbNode, personNode } from '../../lib/jsonld';
+
+export async function getStaticPaths() {
+  return (await getPeople()).map((person) => ({ params: { slug: person.id }, props: { person } }));
+}
+
+const { person } = Astro.props as { person: Person };
+const d = person.data;
+const { Content } = await render(person);
+const [pubs, themes] = await Promise.all([getPublications(), getThemes()]);
+const themeNames = Object.fromEntries(themes.map((t) => [t.id, t.data.shortTitle]));
+const theirThemes = themes.filter((t) => d.themes.includes(t.id));
+const isPI = person.id === site.pi.id;
+// Selected publications: featured ones first, matched by author name.
+const theirPubs = pubs
+  .filter((p) => p.data.authors.some((a) => authorName(a) === d.name))
+  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured))
+  .slice(0, 8);
+const links = isPI ? [...verifiedProfiles(), ...d.links.map((l) => ({ label: l.label, url: l.url }))] : d.links;
+const fullName = `${d.name}${d.honorificSuffix ? `, ${d.honorificSuffix}` : ''}`;
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'People', path: '/people/' }, { name: d.name, path: `/people/${person.id}/` }];
+---
+<BaseLayout title={fullName} description={d.description} ogType="profile" pageType="ProfilePage" jsonld={[breadcrumbNode(crumbs), personNode(person)]}>
+  <article class="container prof">
+    <div class="prof-head">
+      <div class="prof-text">
+        <Breadcrumbs items={crumbs} />
+        <h1>{fullName}</h1>
+        <p class="lede">{d.position}{d.affiliation ? `, ${d.affiliation}` : isPI ? `, ${site.department.name}, ${site.institution.name}` : ''}</p>
+        {d.pronouns && <p class="faint">{d.pronouns}</p>}
+        <ReviewNote status={d.review} />
+        {d.orcid && <p class="mono"><a href={d.orcid} rel="noopener">ORCID {d.orcid.replace('https://orcid.org/', '')}</a></p>}
+      </div>
+      <div class="prof-img"><SciImage {...d.image} priority /></div>
+    </div>
+
+    <div class="prof-body">
+      <div class="prose"><Content /></div>
+      <aside class="side">
+        <dl class="meta-list">
+          {d.expertise.length > 0 && <><dt>Expertise</dt><dd>{d.expertise.join(', ')}</dd></>}
+          {d.interests.length > 0 && <><dt>Interests</dt><dd>{d.interests.join(', ')}</dd></>}
+          {theirThemes.length > 0 && <><dt>Themes</dt><dd>{theirThemes.map((t, i) => <>{i > 0 && ', '}<a href={url(`/research/${t.id}/`)}>{t.data.shortTitle}</a></>)}</dd></>}
+          {d.education.length > 0 && <><dt>Education</dt><dd><ul>{d.education.map((e) => <li>{e}</li>)}</ul></dd></>}
+          {d.email && <><dt>Email</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></>}
+        </dl>
+        {links.length > 0 && (
+          <><h2 class="eyebrow">Profiles</h2><ul class="links">{links.map((l) => <li><a href={l.url} rel="noopener">{l.label}</a></li>)}</ul></>
+        )}
+      </aside>
+    </div>
+
+    {theirPubs.length > 0 && (
+      <section aria-labelledby="sel-pubs">
+        <h2 id="sel-pubs">Selected publications</h2>
+        <ul class="pub-list">{theirPubs.map((p) => <PublicationItem pub={p} themeNames={themeNames} />)}</ul>
+      </section>
+    )}
+  </article>
+</BaseLayout>
+<style>
+  .prof { padding-block: var(--sp-8); display: grid; gap: var(--sp-8); }
+  .prof-head { display: grid; gap: var(--sp-7); align-items: end; }
+  @media (min-width: 56rem) { .prof-head { grid-template-columns: 1fr 20rem; } }
+  .prof-text { display: grid; gap: var(--sp-4); justify-items: start; }
+  .prof-body { display: grid; gap: var(--sp-7); }
+  @media (min-width: 64rem) { .prof-body { grid-template-columns: minmax(0, 42rem) minmax(0, 1fr); } }
+  .side { display: grid; gap: var(--sp-5); align-content: start; }
+  .side ul { padding-left: 1em; }
+  .links { list-style: none; padding: 0 !important; display: grid; gap: 0.4rem; font-size: var(--fs-sm); }
+  .pub-list { list-style: none; padding: 0; margin-top: var(--sp-5); }
+</style>

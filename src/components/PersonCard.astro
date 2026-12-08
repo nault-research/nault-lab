@@ -1,0 +1,24 @@
+---
+import SciImage from './SciImage.astro';
+import ReviewNote from './ReviewNote.astro';
+import { url } from '../lib/site';
+import type { Person } from '../lib/content';
+interface Props { person: Person; headingLevel?: 'h2' | 'h3' }
+const { person, headingLevel = 'h3' } = Astro.props;
+const d = person.data;
+const H = headingLevel;
+---
+<article class="p-card">
+  <SciImage {...d.image} ratio="4/5" />
+  <div>
+    <H class="p-name"><a href={url(`/people/${person.id}/`)}>{d.name}{d.honorificSuffix && `, ${d.honorificSuffix}`}</a></H>
+    <p class="muted">{d.position}</p>
+    <ReviewNote status={d.review} />
+  </div>
+</article>
+<style>
+  .p-card { display: grid; gap: var(--sp-4); align-content: start; }
+  .p-name { font-family: var(--font-serif); font-weight: 400; font-size: 1.4rem; }
+  .p-name a { text-decoration: none; }
+  p.muted { font-size: var(--fs-sm); margin-block: 0.2rem 0.6rem; }
+</style>
