@@ -158,6 +158,13 @@ const people = defineCollection({
     // Former members only (both optional):
     years: z.string().optional(),            // time in the lab, e.g. "2021–2025"
     nowAt: z.string().optional(),            // where they are now, if known, e.g. "Postdoctoral fellow, University of X"
+    // Awards and honors (optional; shown only on the person's profile page, only if present).
+    awards: z.array(z.object({
+      title: z.string(),                     // e.g. "SOT Graduate Student Travel Award"
+      year: z.number().int().optional(),
+      news: id.optional(),                   // id of a news post about it (src/content/news/<id>.md)
+      url: z.url().optional(),               // external link if there is no news post
+    })).default([]),
     review,
   }),
 });
@@ -187,6 +194,7 @@ const news = defineCollection({
     description: z.string().max(170),
     image: image.optional(),
     themes: idList,
+    people: idList,                          // lab members the post is about (shown on their profiles)
     review,
   }),
 });
@@ -219,4 +227,44 @@ const products = defineCollection({
   }),
 });
 
-export const collections = { research, publications, people, resources, news, products };
+/**
+ * Collaborations and team-science programs, shown as flip cards on
+ * /collaborations/: name (and logo) on the front, description and a link
+ * to the program's website on the back.
+ */
+const collaborations = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/collaborations' }),
+  schema: z.object({
+    name: z.string(),
+    description: z.string().max(400),      // back of the card (a few sentences)
+    url: z.url(),                          // the program's own website
+    image: image.optional(),               // logo; labelled placeholder if omitted
+    role: z.string().optional(),           // optional: the lab's role, e.g. "Project leader"
+    order: z.number().int().default(100),
+    review,
+  }),
+});
+
+/**
+ * Grants and other funding, listed on /funding/. One file per award.
+ * Only add what you are happy to make public; NIH awards are public in RePORTER.
+ */
+const funding = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/funding' }),
+  schema: z.object({
+    title: z.string(),                       // project title
+    funder: z.string(),                      // e.g. "NIEHS (NIH)"
+    award: z.string().optional(),            // award number, e.g. "R01ES000000"
+    mechanism: z.string().optional(),        // e.g. "R01", "P42 Superfund Research Program"
+    role: z.string().optional(),             // the lab's role, e.g. "PI", "Project Leader", "Co-Investigator"
+    start: z.number().int().optional(),      // year
+    end: z.number().int().optional(),        // year
+    status: z.enum(['active', 'completed']).default('active'),
+    url: z.url().optional(),                 // e.g. NIH RePORTER project page
+    collaboration: id.optional(),            // id of a record in src/content/collaborations/
+    order: z.number().int().default(100),
+    review,
+  }),
+});
+
+export const collections = { research, publications, people, resources, news, products, collaborations, funding };

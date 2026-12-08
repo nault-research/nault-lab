@@ -32,6 +32,7 @@ const description = `Members of the ${site.name} at ${site.institution.name}, le
   <div class="container page-head">
     <Breadcrumbs items={crumbs} />
     <h1>People</h1>
+    <p class="muted">See more of the team on the <a href={url('/lab-life/')}>Lab life</a> page.</p>
   </div>
   <div class="container groups">
     {groups.length === 0 && <p class="faint">No people records yet. Add them in <code>src/content/people/</code> (template: <code>docs/templates/person.md</code>).</p>}

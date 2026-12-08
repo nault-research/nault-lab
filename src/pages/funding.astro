@@ -1,0 +1,78 @@
+---
+/**
+ * Funding & Acknowledgements: current and past awards from
+ * src/content/funding/, then the acknowledgements text from
+ * src/data/pages/funding.md.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ReviewNote from '../components/ReviewNote.astro';
+import { getFunding, getCollaborations, type Funding } from '../lib/content';
+import { breadcrumbNode, ids } from '../lib/jsonld';
+import { canonical, url } from '../lib/site';
+import * as page from '../data/pages/funding.md';
+
+const { title, description, review = 'draft' } = page.frontmatter as { title: string; description: string; review?: 'placeholder' | 'draft' | 'approved' };
+const { Content } = page;
+const [grants, collabs] = await Promise.all([getFunding(), getCollaborations()]);
+const collabName = Object.fromEntries(collabs.map((c) => [c.id, c.data.name]));
+const active = grants.filter((g) => g.data.status === 'active');
+const completed = grants.filter((g) => g.data.status === 'completed');
+const years = (g: Funding) => (g.data.start ? `${g.data.start}–${g.data.end ?? ''}` : '');
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Funding', path: '/funding/' }];
+// Grants as MonetaryGrant records, funding the lab (all fields are visible below).
+const grantLd = grants.map((g) => ({
+  '@type': 'MonetaryGrant',
+  '@id': canonical(`/funding/#${g.id}`),
+  name: g.data.title,
+  ...(g.data.award ? { identifier: g.data.award } : {}),
+  funder: { '@type': 'Organization', name: g.data.funder },
+  ...(g.data.url ? { url: g.data.url } : {}),
+  fundedItem: { '@id': ids.lab },
+}));
+const sections = [
+  { id: 'active', label: 'Current funding', items: active },
+  { id: 'completed', label: 'Past funding', items: completed },
+].filter((s) => s.items.length > 0);
+---
+<BaseLayout {title} {description} jsonld={[breadcrumbNode(crumbs), ...grantLd]}>
+  <div class="container page-head">
+    <Breadcrumbs items={crumbs} />
+    <h1>{title}</h1>
+    <ReviewNote status={review} />
+  </div>
+  <div class="container body">
+    {sections.length === 0 && <p class="faint">No funding records yet. Add them in <code>src/content/funding/</code> (template: <code>docs/templates/funding.md</code>).</p>}
+    {sections.map((s) => (
+      <section aria-labelledby={`f-${s.id}`}>
+        <h2 id={`f-${s.id}`} class="eyebrow">{s.label}</h2>
+        <ul class="grants">
+          {s.items.map((g) => (
+            <li id={g.id}>
+              <p class="g-meta mono">{[g.data.funder, g.data.award, years(g)].filter(Boolean).join(' · ')}</p>
+              <h3 class="g-title">{g.data.url ? <a href={g.data.url}>{g.data.title}</a> : g.data.title}</h3>
+              {(g.data.role || g.data.mechanism) && <p class="g-role muted">{[g.data.role && `Role: ${g.data.role}`, g.data.mechanism].filter(Boolean).join(' · ')}</p>}
+              {g.data.collaboration && collabName[g.data.collaboration] && (
+                <p class="g-role muted">Part of <a href={url(`/collaborations/#${g.data.collaboration}`)}>{collabName[g.data.collaboration]}</a></p>
+              )}
+              <ReviewNote status={g.data.review} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <div class="prose ack"><Content /></div>
+  </div>
+</BaseLayout>
+<style>
+  .page-head { display: grid; gap: var(--sp-4); padding-block: var(--sp-8) var(--sp-6); justify-items: start; }
+  .body { display: grid; gap: var(--sp-8); padding-bottom: var(--sp-8); }
+  .body h2.eyebrow { display: block; margin-bottom: var(--sp-3); font-size: var(--fs-xs); }
+  .grants { list-style: none; padding: 0; max-width: 56rem; }
+  .grants li { display: grid; gap: 0.3rem; padding-block: var(--sp-5); border-top: 1px solid var(--c-line); justify-items: start; }
+  .g-meta { font-size: var(--fs-xs); color: var(--c-faint); letter-spacing: 0.04em; }
+  .g-title { font-family: var(--font-serif); font-weight: 400; font-size: 1.25rem; line-height: 1.3; }
+  .g-title a { text-decoration: none; }
+  .g-role { font-size: var(--fs-sm); }
+  .ack { border-top: 1px solid var(--c-line); padding-top: var(--sp-6); }
+</style>

@@ -4,9 +4,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ReviewNote from '../../components/ReviewNote.astro';
 import SciImage from '../../components/SciImage.astro';
-import { getNews, type NewsItem } from '../../lib/content';
+import { getNews, getPeople, type NewsItem } from '../../lib/content';
 import { breadcrumbNode, ids } from '../../lib/jsonld';
-import { canonical } from '../../lib/site';
+import { canonical, url } from '../../lib/site';
 
 export async function getStaticPaths() {
   return (await getNews()).map((item) => ({ params: { slug: item.id }, props: { item } }));
@@ -14,6 +14,7 @@ export async function getStaticPaths() {
 const { item } = Astro.props as { item: NewsItem };
 const d = item.data;
 const { Content } = await render(item);
+const mentioned = (await getPeople()).filter((p) => d.people.includes(p.id));
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'News', path: '/news/' }, { name: d.title, path: `/news/${item.id}/` }];
 const article = {
   '@type': 'NewsArticle',
@@ -31,6 +32,9 @@ const article = {
     <ReviewNote status={d.review} />
     {d.image && <SciImage {...d.image} />}
     <div class="prose"><Content /></div>
+    {mentioned.length > 0 && (
+      <p class="people-line muted">People: {mentioned.map((p, i) => <>{i > 0 && ', '}<a href={url(`/people/${p.id}/`)}>{p.data.name}</a></>)}</p>
+    )}
   </article>
 </BaseLayout>
 <style>

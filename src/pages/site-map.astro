@@ -9,9 +9,9 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Site map', path: '/site-ma
 const groups = [
   { title: 'Research', href: '/research/', items: themes.map((t) => ({ name: t.data.title, href: `/research/${t.id}/` })) },
   { title: 'Publications', href: '/publications/', items: pubs.map((p) => ({ name: p.data.title.replace(/\.$/, ''), href: `/publications/${p.id}/` })) },
-  { title: 'People', href: '/people/', items: people.map((p) => ({ name: p.data.name, href: `/people/${p.id}/` })) },
+  { title: 'People', href: '/people/', items: [...people.map((p) => ({ name: p.data.name, href: `/people/${p.id}/` })), { name: 'Lab life', href: '/lab-life/' }] },
   { title: 'Data & Tools', href: '/data-tools/', items: [{ name: 'FAIR science', href: '/data-tools/fair-science/' }] },
-  { title: 'Collaborations', href: '/collaborations/', items: [] },
+  { title: 'Collaborations', href: '/collaborations/', items: [{ name: 'Funding & acknowledgements', href: '/funding/' }] },
   { title: 'News', href: '/news/', items: news.map((n) => ({ name: n.data.title, href: `/news/${n.id}/` })) },
   { title: 'About this site', href: '/accessibility/', items: [{ name: 'Accessibility', href: '/accessibility/' }] },
 ];

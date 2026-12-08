@@ -11,6 +11,8 @@ export type Person = CollectionEntry<'people'>;
 export type Resource = CollectionEntry<'resources'>;
 export type NewsItem = CollectionEntry<'news'>;
 export type ProductEntry = CollectionEntry<'products'>;
+export type Collaboration = CollectionEntry<'collaborations'>;
+export type Funding = CollectionEntry<'funding'>;
 
 const pubTime = (p: Publication) => (p.data.date ? p.data.date.getTime() : Date.UTC(p.data.year, 0, 1));
 
@@ -299,3 +301,13 @@ export async function getProducts(): Promise<Product[]> {
 export const productsForPublication = (products: Product[], pubId: string) => products.filter((p) => p.pubs.some((x) => x.id === pubId));
 /** Products linked to a theme through their publications. */
 export const productsForTheme = (products: Product[], themeId: string) => products.filter((p) => p.pubs.some((x) => x.data.themes.includes(themeId)));
+
+export async function getCollaborations(): Promise<Collaboration[]> {
+  return (await getCollection('collaborations')).sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
+}
+
+export async function getFunding(): Promise<Funding[]> {
+  return (await getCollection('funding')).sort(
+    (a, b) => a.data.order - b.data.order || (b.data.start ?? 0) - (a.data.start ?? 0) || a.data.title.localeCompare(b.data.title),
+  );
+}

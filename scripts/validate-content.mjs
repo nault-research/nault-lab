@@ -15,7 +15,7 @@ import { parse } from 'yaml';
 const production = process.argv.includes('--production');
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const contentDir = join(root, 'src', 'content');
-const collections = ['research', 'publications', 'people', 'resources', 'news'];
+const collections = ['research', 'publications', 'people', 'resources', 'news', 'collaborations', 'funding'];
 const errors = [];
 const warnings = [];
 
@@ -63,7 +63,9 @@ for (const r of db.publications) {
 }
 for (const r of db.people) refCheck(r, 'themes', 'research');
 for (const r of db.resources) { refCheck(r, 'publications', 'publications'); refCheck(r, 'themes', 'research'); }
-for (const r of db.news) refCheck(r, 'themes', 'research');
+for (const r of db.news) { refCheck(r, 'themes', 'research'); refCheck(r, 'people', 'people'); }
+for (const r of db.funding) refCheck(r, 'collaboration', 'collaborations');
+for (const r of db.people) for (const a of r.data.awards ?? []) if (a.news && !ids.news.has(a.news)) errors.push(`${r.file}: award "${a.title}" → news "${a.news}" does not exist in news/`);
 
 // Duplicate identifiers within publications
 for (const key of ['doi', 'pmid', 'pmcid']) {

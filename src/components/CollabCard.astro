@@ -1,0 +1,120 @@
+---
+/**
+ * Flip card for a collaboration / team-science program.
+ *   Front: logo (or labelled placeholder) and name.
+ *   Back:  description and a link to the program's website.
+ *
+ * Same behaviour as PersonCard: both faces are in the HTML; without
+ * JavaScript they stack. With JavaScript the card flips on click (front or
+ * back), Enter/Space and Escape; the hidden face is `inert`.
+ */
+import SciImage from './SciImage.astro';
+import ReviewNote from './ReviewNote.astro';
+import type { Collaboration } from '../lib/content';
+interface Props { collab: Collaboration; headingLevel?: 'h2' | 'h3' }
+const { collab, headingLevel = 'h2' } = Astro.props;
+const d = collab.data;
+const H = headingLevel;
+const backId = `cc-back-${collab.id}`;
+const host = new URL(d.url).host.replace(/^www\./, '');
+const img = d.image ?? { alt: `${d.name} logo`, label: `${d.name} logo`, modality: 'generic' as const, ratio: '16/9' };
+---
+<article class="cc" data-collab-card id={collab.id}>
+  <div class="cc-inner">
+    <div class="cc-face cc-front">
+      <SciImage {...img} ratio="16/9" />
+      <div class="cc-caption">
+        <H class="cc-name">{d.name}</H>
+        {d.role && <p class="cc-role">{d.role}</p>}
+        <ReviewNote status={d.review} />
+      </div>
+      <button class="cc-flip" type="button" aria-expanded="false" aria-controls={backId} hidden>
+        <span class="visually-hidden">Show description of {d.name}</span>
+        <span class="cc-hint" aria-hidden="true">About ↻</span>
+      </button>
+    </div>
+
+    <div class="cc-face cc-back" id={backId}>
+      <span class="cc-hint cc-back-hint" aria-hidden="true">↻</span>
+      <p class="cc-back-name">{d.name}</p>
+      <p class="cc-desc">{d.description}</p>
+      <a class="btn cc-link" href={d.url}>Visit website <span aria-hidden="true">↗</span><span class="visually-hidden"> ({host})</span></a>
+      <button class="cc-flip-back" type="button" hidden><span aria-hidden="true">↺</span> Back</button>
+    </div>
+  </div>
+</article>
+
+<script>
+  for (const card of document.querySelectorAll<HTMLElement>('[data-collab-card]')) {
+    const front = card.querySelector<HTMLElement>('.cc-front')!;
+    const back = card.querySelector<HTMLElement>('.cc-back')!;
+    const toBack = front.querySelector<HTMLButtonElement>('.cc-flip')!;
+    const toFront = back.querySelector<HTMLButtonElement>('.cc-flip-back')!;
+    card.classList.add('is-enhanced');
+    toBack.hidden = false;
+    toFront.hidden = false;
+    back.inert = true;
+    const set = (flipped: boolean) => {
+      card.classList.toggle('is-flipped', flipped);
+      front.inert = flipped;
+      back.inert = !flipped;
+      toBack.setAttribute('aria-expanded', String(flipped));
+      (flipped ? toFront : toBack).focus({ preventScroll: true });
+    };
+    toBack.addEventListener('click', (e) => { e.preventDefault(); set(true); });
+    back.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) return; // the website link works normally
+      e.preventDefault();
+      set(false);
+    });
+    card.addEventListener('keydown', (e) => { if (e.key === 'Escape' && card.classList.contains('is-flipped')) set(false); });
+  }
+</script>
+
+<style>
+  .cc { position: relative; }
+  .cc-face { display: grid; gap: var(--sp-3); align-content: start; }
+  .cc-caption { display: grid; gap: 0.3rem; justify-items: start; }
+  .cc-name { font-family: var(--font-serif); font-weight: 400; font-size: 1.45rem; line-height: 1.2; }
+  .cc-role { font-size: var(--fs-sm); color: var(--c-muted); }
+  .cc-back { margin-top: var(--sp-4); padding: var(--sp-5); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); justify-items: start; }
+  .cc-back-name { font-family: var(--font-serif); font-size: 1.2rem; }
+  .cc-desc { font-size: var(--fs-sm); color: var(--c-muted); line-height: 1.6; }
+  .cc-link { margin-top: var(--sp-2); }
+
+  /* ---- Enhanced (JavaScript) flip mode ---- */
+  .cc.is-enhanced { perspective: 1600px; }
+  .cc.is-enhanced .cc-inner { position: relative; display: grid; transition: transform 0.6s var(--ease); transform-style: preserve-3d; }
+  .cc.is-enhanced .cc-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  /* The front sets the card's height; a longer back scrolls inside it. */
+  .cc.is-enhanced .cc-back {
+    position: absolute; inset: 0; overflow-y: auto; cursor: pointer;
+    margin-top: 0; transform: rotateY(180deg); border-top: 2px solid var(--c-teal); align-content: start;
+  }
+  .cc.is-enhanced.is-flipped .cc-inner { transform: rotateY(180deg); }
+  .cc.is-enhanced .cc-front { cursor: pointer; }
+  .cc-flip[hidden], .cc-flip-back[hidden] { display: none; }
+  .cc-front .cc-flip { position: absolute; inset: 0; z-index: 1; background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: var(--radius); }
+  .cc-flip:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4px; }
+  .cc-hint {
+    position: absolute; top: 0.7rem; right: 0.7rem;
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.25rem 0.5rem; border: 1px solid var(--c-line-strong); border-radius: 2px;
+    background: rgb(10 15 14 / 0.75); color: var(--c-muted); opacity: 0; transition: opacity 0.2s var(--ease);
+  }
+  .cc-front:hover .cc-hint, .cc-flip:focus-visible .cc-hint, .cc-back:hover .cc-back-hint { opacity: 1; }
+  .cc-back-hint { display: none; }
+  .cc.is-enhanced .cc-back-hint { display: block; }
+  .cc-flip-back {
+    margin-top: var(--sp-2); background: transparent; border: 1px solid var(--c-line-strong); border-radius: var(--radius);
+    padding: 0.35rem 0.7rem; font-size: var(--fs-xs); font-family: var(--font-mono); letter-spacing: 0.06em; cursor: pointer; color: var(--c-muted);
+  }
+  .cc-flip-back:hover { color: var(--c-text); border-color: var(--c-text); }
+  @media (hover: none) { .cc-hint { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .cc.is-enhanced .cc-inner, .cc.is-enhanced.is-flipped .cc-inner { transform: none; transition: none; }
+    .cc.is-enhanced .cc-back { transform: none; opacity: 0; }
+    .cc.is-enhanced.is-flipped .cc-back { opacity: 1; }
+    .cc.is-enhanced.is-flipped .cc-front { opacity: 0; }
+  }
+</style>

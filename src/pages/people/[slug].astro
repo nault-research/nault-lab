@@ -6,7 +6,7 @@ import SciImage from '../../components/SciImage.astro';
 import ReviewNote from '../../components/ReviewNote.astro';
 import PublicationItem from '../../components/PublicationItem.astro';
 import { site, url, verifiedProfiles } from '../../lib/site';
-import { getPeople, getPublications, getThemes, isFormer, personImage, personDescription, type Person } from '../../lib/content';
+import { getPeople, getPublications, getThemes, getNews, isFormer, personImage, personDescription, type Person } from '../../lib/content';
 import { authorName } from '../../lib/citations';
 import { breadcrumbNode, personNode } from '../../lib/jsonld';
 
@@ -22,6 +22,15 @@ const themeNames = Object.fromEntries(themes.map((t) => [t.id, t.data.shortTitle
 const theirThemes = themes.filter((t) => d.themes.includes(t.id));
 const isPI = person.id === site.pi.id;
 // Selected publications: featured ones first, matched by author name.
+// Awards (from the person's record) and news posts that name this person; both optional.
+const allNews = await getNews();
+const newsById = Object.fromEntries(allNews.map((n) => [n.id, n]));
+const awards = d.awards.map((a) => ({
+  ...a,
+  href: a.news && newsById[a.news] ? url(`/news/${a.news}/`) : a.url,
+}));
+const theirNews = allNews.filter((n) => n.data.people.includes(person.id));
+const fmtDate = (dt: Date) => dt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
 const theirPubs = pubs
   .filter((p) => p.data.authors.some((a) => authorName(a) === d.name))
   .sort((a, b) => Number(b.data.featured) - Number(a.data.featured))
@@ -59,6 +68,11 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'People', path: '/people/' 
           {d.interests.length > 0 && <><dt>Interests</dt><dd>{d.interests.join(', ')}</dd></>}
           {theirThemes.length > 0 && <><dt>Themes</dt><dd>{theirThemes.map((t, i) => <>{i > 0 && ', '}<a href={url(`/research/${t.id}/`)}>{t.data.shortTitle}</a></>)}</dd></>}
           {d.education.length > 0 && <><dt>Education</dt><dd><ul>{d.education.map((e) => <li>{e}</li>)}</ul></dd></>}
+          {awards.length > 0 && (
+            <><dt>Honors</dt><dd><ul class="awards">{awards.map((a) => (
+              <li>{a.href ? <a href={a.href}>{a.title}</a> : a.title}{a.year && <span class="faint"> ({a.year})</span>}</li>
+            ))}</ul></dd></>
+          )}
           {d.email && <><dt>Email</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></>}
         </dl>
         {links.length > 0 && (
@@ -71,6 +85,16 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'People', path: '/people/' 
       <section aria-labelledby="sel-pubs">
         <h2 id="sel-pubs">Selected publications</h2>
         <ul class="pub-list">{theirPubs.map((p) => <PublicationItem pub={p} themeNames={themeNames} />)}</ul>
+      </section>
+    )}
+    {theirNews.length > 0 && (
+      <section aria-labelledby="in-news">
+        <h2 id="in-news">In the news</h2>
+        <ul class="news-mini">
+          {theirNews.map((n) => (
+            <li><time class="mono faint" datetime={n.data.date.toISOString().slice(0, 10)}>{fmtDate(n.data.date)}</time> <a href={url(`/news/${n.id}/`)}>{n.data.title}</a></li>
+          ))}
+        </ul>
       </section>
     )}
   </article>
@@ -86,4 +110,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'People', path: '/people/' 
   .side ul { padding-left: 1em; }
   .links { list-style: none; padding: 0 !important; display: grid; gap: 0.4rem; font-size: var(--fs-sm); }
   .pub-list { list-style: none; padding: 0; margin-top: var(--sp-5); }
+  .awards { list-style: none; padding: 0 !important; display: grid; gap: 0.35rem; }
+  .news-mini { list-style: none; padding: 0; margin-top: var(--sp-4); display: grid; gap: var(--sp-3); }
+  .news-mini time { font-size: var(--fs-xs); margin-right: var(--sp-2); }
 </style>

@@ -1,0 +1,43 @@
+---
+/** Lab life: a simple photo grid driven by src/data/lab-life.yaml. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import SciImage from '../components/SciImage.astro';
+import { site, url } from '../lib/site';
+import { breadcrumbNode } from '../lib/jsonld';
+import raw from '../data/lab-life.yaml?raw';
+import { parse } from 'yaml';
+
+interface Photo { src?: string; alt: string; caption?: string; date?: string; wide?: boolean }
+const data = parse(raw) as { intro?: string; photos?: Photo[] };
+const photos = data.photos ?? [];
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'People', path: '/people/' }, { name: 'Lab life', path: '/lab-life/' }];
+---
+<BaseLayout title="Lab life" description={`Photos from life in the ${site.name} at ${site.institution.name}: the team, the lab, conferences and celebrations.`} jsonld={[breadcrumbNode(crumbs)]}>
+  <div class="container page-head">
+    <Breadcrumbs items={crumbs} />
+    <h1>Lab life</h1>
+    {data.intro && <p class="lede">{data.intro}</p>}
+    <p class="faint small">Meet the team on the <a href={url('/people/')}>People</a> page.</p>
+  </div>
+  <div class="container">
+    {photos.length === 0
+      ? <p class="faint">No photos yet. Add them in <code>src/data/lab-life.yaml</code>.</p>
+      : (
+        <ul class="gallery">
+          {photos.map((p) => (
+            <li class:list={{ wide: p.wide }}>
+              <SciImage src={p.src} alt={p.alt} label={p.caption ?? p.alt} modality="group" ratio={p.wide ? '21/10' : '4/3'}
+                caption={[p.caption, p.date].filter(Boolean).join(' · ') || undefined} />
+            </li>
+          ))}
+        </ul>
+      )}
+  </div>
+</BaseLayout>
+<style>
+  .page-head { display: grid; gap: var(--sp-4); padding-block: var(--sp-8) var(--sp-6); }
+  .small { font-size: var(--fs-sm); }
+  .gallery { list-style: none; padding: 0 0 var(--sp-8); display: grid; gap: var(--sp-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+  .gallery .wide { grid-column: 1 / -1; }
+</style>

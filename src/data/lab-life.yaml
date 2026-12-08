@@ -1,0 +1,23 @@
+# Lab life page (/lab-life/). Photos appear in this order.
+# For each photo: put the file in public/images/lab-life/ and add an entry.
+#   src:      /images/lab-life/<file>.jpg   (omit to show a labelled placeholder)
+#   alt:      what the photo shows (required, for screen readers)
+#   caption:  optional, shown under the photo
+#   date:     optional, e.g. "2026-05" (shown with the caption)
+#   wide:     optional, true = spans two columns (good for group photos)
+# Only post photos everyone in them is happy to have online.
+
+intro: ""   # optional sentence or two above the photos
+
+photos:
+  - alt: "Lab group photo"
+    caption: "Placeholder — lab group photo"
+    wide: true
+  - alt: "Lab members at work at the bench"
+    caption: "Placeholder — in the lab"
+  - alt: "Poster session at a conference"
+    caption: "Placeholder — at a conference"
+  - alt: "Lab outing or celebration"
+    caption: "Placeholder — lab outing"
+  - alt: "Microscopy session"
+    caption: "Placeholder — imaging day"

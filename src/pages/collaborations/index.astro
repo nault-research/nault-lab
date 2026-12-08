@@ -1,6 +1,48 @@
 ---
-import MarkdownPage from '../../components/MarkdownPage.astro';
+/**
+ * Collaborations: introduction from src/data/pages/collaborations.md, then one
+ * flip card per record in src/content/collaborations/.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ReviewNote from '../../components/ReviewNote.astro';
+import CollabCard from '../../components/CollabCard.astro';
+import { getCollaborations } from '../../lib/content';
+import { breadcrumbNode } from '../../lib/jsonld';
+import { canonical, url } from '../../lib/site';
 import * as page from '../../data/pages/collaborations.md';
+
+const { title, description, review = 'draft' } = page.frontmatter as { title: string; description: string; review?: 'placeholder' | 'draft' | 'approved' };
+const { Content } = page;
+const collabs = await getCollaborations();
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Collaborations', path: '/collaborations/' }];
+// Each card is described as an organization/program with its own website (only what the card shows).
+const collabLd = collabs.map((c) => ({
+  '@type': 'Organization',
+  '@id': canonical(`/collaborations/#${c.id}`),
+  name: c.data.name,
+  description: c.data.description,
+  url: c.data.url,
+}));
 ---
-<MarkdownPage {page} {crumbs} />
+<BaseLayout {title} {description} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs), ...collabLd]}>
+  <div class="container page-head">
+    <Breadcrumbs items={crumbs} />
+    <h1>{title}</h1>
+    <ReviewNote status={review} />
+    <div class="prose"><Content /></div>
+  </div>
+  <div class="container">
+    {collabs.length > 0 ? (
+      <div class="collab-grid">{collabs.map((c) => <CollabCard collab={c} />)}</div>
+    ) : (
+      <p class="faint">No collaborations yet. Add them in <code>src/content/collaborations/</code>.</p>
+    )}
+    <p class="muted funding-link">Our research funding and acknowledgements are listed on the <a href={url('/funding/')}>Funding</a> page.</p>
+  </div>
+</BaseLayout>
+<style>
+  .page-head { display: grid; gap: var(--sp-4); padding-block: var(--sp-8) var(--sp-6); justify-items: start; }
+  .funding-link { padding-bottom: var(--sp-8); }
+  .collab-grid { display: grid; gap: var(--sp-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); padding-bottom: var(--sp-7); }
+</style>
