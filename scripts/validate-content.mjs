@@ -93,6 +93,61 @@ if (existsSync(kwPath)) {
   });
 }
 
+// Products TSV (Data & Tools)
+const prodPath = join(root, 'src', 'data', 'products.tsv');
+if (existsSync(prodPath)) {
+  const COLS = ['name','type','repository','accession','doi','url','released','version','status','publications','keywords','description'];
+  const STATUS = ['public','embargo','private','submitted','in preparation',''];
+  const lines = readFileSync(prodPath, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
+  let header = null;
+  const seenProd = new Map();
+  const pubIndex = new Map();
+  for (const r of db.publications) {
+    pubIndex.set(r.id, r.id);
+    if (r.data.pmid) pubIndex.set(String(r.data.pmid), r.id);
+    if (r.data.doi) pubIndex.set(String(r.data.doi).toLowerCase(), r.id);
+  }
+  const unmatched = new Set();
+  let publicCount = 0;
+  lines.forEach((line, i) => {
+    if (!line.trim() || line.startsWith('#')) return;
+    const where = `data/products.tsv line ${i + 1}`;
+    const cells = line.split('\t').map((c) => c.trim().replace(/^"(.*)"$/, '$1').trim());
+    if (!header) {
+      header = cells.map((c) => c.toLowerCase());
+      const missing = COLS.filter((c) => !header.includes(c));
+      if (missing.length) errors.push(`${where}: header is missing column(s): ${missing.join(', ')}`);
+      return;
+    }
+    const row = Object.fromEntries(header.map((h, k) => [h, cells[k] ?? '']));
+    if (cells.length > header.length && cells.slice(header.length).some(Boolean)) errors.push(`${where}: more cells than columns (a tab inside a title?)`);
+    if (!row.name) { errors.push(`${where}: name is empty`); return; }
+    if (!row.type) errors.push(`${where}: type is empty (${row.name.slice(0, 40)})`);
+    if (!STATUS.includes(row.status.toLowerCase())) errors.push(`${where}: unknown status "${row.status}" (use Public, Embargo, Private, Submitted or In preparation)`);
+    // Embargoed / unreleased products must never be committed: the repository
+    // (and its history) may become public even though the row would be hidden.
+    if (['embargo', 'private', 'submitted', 'in preparation'].includes(row.status.toLowerCase())) {
+      errors.push(`${where}: status "${row.status}" — remove this row; embargoed or unreleased products must not be committed (keep them in your private spreadsheet)`);
+      return;
+    }
+    if (row.status.toLowerCase() !== 'public') return; // blank status = not shown
+    publicCount++;
+    if (row.doi && !/^10\.\d{4,9}\/\S+$/.test(row.doi)) errors.push(`${where}: DOI "${row.doi}" should look like 10.xxxx/… without https://doi.org/`);
+    if (row.released && !/^\d{4}(-\d{2}){0,2}$/.test(row.released)) errors.push(`${where}: released "${row.released}" should be YYYY-MM-DD, YYYY-MM or YYYY (Excel may have reformatted it)`);
+    if (row.url && !/^https?:\/\//.test(row.url)) errors.push(`${where}: url must start with https://`);
+    if (!row.accession && !row.doi && !row.url) errors.push(`${where}: needs an accession, DOI or url so it can be linked`);
+    const key = (row.accession.split(/[\s(]/)[0] || row.doi || row.url).toLowerCase();
+    if (key && seenProd.has(key)) errors.push(`${where}: duplicate of line ${seenProd.get(key)} (${key})`);
+    if (key) seenProd.set(key, i + 1);
+    for (const tok of row.publications.split(';').map((t) => t.trim()).filter(Boolean)) {
+      const t = tok.replace(/^(pmid|doi):\s*/i, '').toLowerCase();
+      if (!pubIndex.has(t)) unmatched.add(tok);
+    }
+  });
+  if (unmatched.size) warnings.push(`products.tsv: ${unmatched.size} publication reference(s) not on this site (linked to PubMed/DOI instead): ${[...unmatched].join(', ')}`);
+  console.log(`Products — ${publicCount} public row(s) in products.tsv`);
+}
+
 // Site config: PI record should exist
 const site = parse(readFileSync(join(root, 'src', 'data', 'site.yaml'), 'utf8'));
 if (!ids.people.has(site.pi.id)) warnings.push(`site.yaml pi.id "${site.pi.id}" has no record in src/content/people/`);

@@ -11,6 +11,9 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseTsv, slugify } from './lib/tsv';
 
 /**
  * Editorial review status — controls what may be deployed to production.
@@ -137,12 +140,12 @@ const people = defineCollection({
     name: z.string(),
     honorificSuffix: z.string().optional(),
     role: z.enum(['pi', 'postdoc', 'graduate', 'staff', 'undergraduate', 'alumni']),
-    position: z.string(),
+    position: z.string(),                    // current members: job title; former members: their role in the lab
     order: z.number().int().default(100),
     affiliation: z.string().optional(),
     pronouns: z.string().optional(),
-    description: z.string().max(170),
-    image,
+    description: z.string().max(170).optional(), // generated from name/position if omitted
+    image: image.optional(),                     // placeholder portrait if omitted
     expertise: z.array(z.string()).default([]),
     interests: z.array(z.string()).default([]),
     themes: idList,
@@ -151,7 +154,10 @@ const people = defineCollection({
     links: z.array(link).default([]),
     education: z.array(z.string()).default([]),
     alumniOf: z.array(z.string()).default([]),
-    current: z.boolean().default(true),
+    current: z.boolean().default(true),      // false (or role: alumni) = listed under "Former lab members"
+    // Former members only (both optional):
+    years: z.string().optional(),            // time in the lab, e.g. "2021–2025"
+    nowAt: z.string().optional(),            // where they are now, if known, e.g. "Postdoctoral fellow, University of X"
     review,
   }),
 });
@@ -185,4 +191,32 @@ const news = defineCollection({
   }),
 });
 
-export const collections = { research, publications, people, resources, news };
+/**
+ * Research products (datasets, code, standards, data portals) from
+ * src/data/products.tsv. Only rows with status "Public" are loaded.
+ * Identifier = accession, else DOI, else name (lowercase-hyphenated).
+ */
+const products = defineCollection({
+  loader: async () => {
+    const rows = parseTsv(readFileSync(join(process.cwd(), 'src/data/products.tsv'), 'utf8'));
+    return rows
+      .filter((r) => r.name && r.status.toLowerCase() === 'public')
+      .map((r) => ({ id: slugify(r.accession.split(/[\s(]/)[0] || r.doi || r.name), ...r }));
+  },
+  schema: z.object({
+    name: z.string().min(1),
+    type: z.string().min(1),
+    repository: z.string().default(''),
+    accession: z.string().default(''),
+    doi: z.union([z.literal(''), z.string().regex(/^10\.\d{4,9}\/\S+$/, 'DOI without https://doi.org/ prefix')]).default(''),
+    url: z.union([z.literal(''), z.url()]).default(''),
+    released: z.union([z.literal(''), z.string().regex(/^\d{4}(-\d{2}){0,2}$/, 'Use YYYY-MM-DD, YYYY-MM or YYYY')]).default(''),
+    version: z.string().default(''),
+    status: z.string(),
+    publications: z.string().default(''),
+    keywords: z.string().default(''),
+    description: z.string().default(''),
+  }),
+});
+
+export const collections = { research, publications, people, resources, news, products };

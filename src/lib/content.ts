@@ -10,6 +10,7 @@ export type Theme = CollectionEntry<'research'>;
 export type Person = CollectionEntry<'people'>;
 export type Resource = CollectionEntry<'resources'>;
 export type NewsItem = CollectionEntry<'news'>;
+export type ProductEntry = CollectionEntry<'products'>;
 
 const pubTime = (p: Publication) => (p.data.date ? p.data.date.getTime() : Date.UTC(p.data.year, 0, 1));
 
@@ -48,12 +49,6 @@ export async function getNews(): Promise<NewsItem[]> {
 /** Publications associated with a theme (via the publication's `themes`). */
 export const publicationsForTheme = (pubs: Publication[], themeId: string) =>
   pubs.filter((p) => p.data.themes.includes(themeId));
-
-/** Resources associated with a theme or with any of the given publications. */
-export const resourcesFor = (resources: Resource[], themeId?: string, pubIds: string[] = []) =>
-  resources.filter(
-    (r) => (themeId && r.data.themes.includes(themeId)) || r.data.publications.some((id) => pubIds.includes(id)),
-  );
 
 export const roleLabels: Record<Person['data']['role'], string> = {
   pi: 'Principal investigator',
@@ -163,3 +158,144 @@ export const dataTypeLabels: Record<DataLink['type'], string> = {
   protocol: 'Protocol',
   other: 'Other',
 };
+
+/* ---------- People helpers ---------- */
+/** Former members: role "alumni" or `current: false`. */
+export const isFormer = (p: Person) => p.data.role === 'alumni' || !p.data.current;
+
+/** Portrait (or labelled placeholder) for a person. */
+export const personImage = (p: Person) =>
+  p.data.image ?? { alt: `Portrait of ${p.data.name}`, label: 'Portrait — portrait', modality: 'portrait' as const, ratio: '4/5' };
+
+const article = (w: string) => (/^[aeiou]/i.test(w) ? 'an' : 'a');
+
+/** One-sentence description; generated when the record has none. */
+export function personDescription(p: Person, labName: string): string {
+  const d = p.data;
+  if (d.description) return d.description;
+  if (isFormer(p)) {
+    return `${d.name} was ${article(d.position)} ${d.position} in the ${labName}${d.years ? ` (${d.years})` : ''}.${d.nowAt ? ` Now: ${d.nowAt}.` : ''}`.slice(0, 170);
+  }
+  return `${d.name} is ${article(d.position)} ${d.position} in the ${labName}.`;
+}
+
+/* ---------- Research products: one list for Data & Tools ----------
+ * Three sources, merged and de-duplicated (by accession, DOI or URL):
+ *   1. src/data/products.tsv                (main catalogue)
+ *   2. src/content/resources/*.md           (standalone records)
+ *   3. `data:` lists in publication records (per-paper deposits)
+ */
+export type ProductCategory = 'dataset' | 'software' | 'standard' | 'portal';
+export interface Product {
+  key: string;
+  name: string;
+  type: string;               // display type, e.g. "Transcriptomics", "Code"
+  category: ProductCategory;  // drives the structured-data type
+  repository: string;
+  accession: string;
+  doi: string;
+  url: string;
+  released: string;           // YYYY[-MM[-DD]] or ''
+  year: number | null;
+  version: string;
+  keywords: string[];
+  description: string;
+  pubs: Publication[];        // papers on this site
+  externalPubs: { label: string; url: string }[]; // papers not on this site
+  review: 'placeholder' | 'draft' | 'approved';
+}
+
+/** Category from a free-text type. */
+export function productCategory(type: string): ProductCategory {
+  const t = type.toLowerCase();
+  if (/code|software|package|pipeline|tool/.test(t)) return 'software';
+  if (/standard|guideline|ontology|template/.test(t)) return 'standard';
+  if (/portal|commons|explorer|repository|database|infrastructure/.test(t)) return 'portal';
+  return 'dataset';
+}
+
+/** Landing-page URL from repository + accession where the pattern is known. */
+export function productUrl(repository: string, accession: string, doi: string, url: string): string {
+  if (url) return url;
+  const acc = accession.split(/[\s(]/)[0];
+  const r = repository.toLowerCase();
+  if (acc) {
+    if (r === 'geo' || /^GS[EM]\d+$/.test(acc)) return `https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${acc}`;
+    if (r === 'sra' || /^[SED]RP\d+$/.test(acc)) return `https://www.ncbi.nlm.nih.gov/sra/?term=${acc}`;
+    if (r === 'metabolights' || /^MTBLS\d+$/.test(acc)) return `https://www.ebi.ac.uk/metabolights/${acc}`;
+    if (r.includes('bioimage') || /^S-BIAD\d+$/.test(acc)) return `https://www.ebi.ac.uk/biostudies/bioimages/studies/${acc}`;
+    if (r === 'arrayexpress' || /^E-[A-Z]{4}-\d+$/.test(acc)) return `https://www.ebi.ac.uk/biostudies/arrayexpress/studies/${acc}`;
+    if (r === 'pride' || /^PXD\d+$/.test(acc)) return `https://www.ebi.ac.uk/pride/archive/projects/${acc}`;
+  }
+  if (doi) return `https://doi.org/${doi}`;
+  return '';
+}
+
+const splitList = (s: string) => s.split(';').map((x) => x.trim()).filter(Boolean);
+
+/** Resolve PMIDs / DOIs / site ids to site publications, or external links. */
+function resolvePubs(tokens: string[], pubs: Publication[]) {
+  const site: Publication[] = [];
+  const external: { label: string; url: string }[] = [];
+  for (const raw of tokens) {
+    const t = raw.replace(/^pmid:\s*/i, '').replace(/^doi:\s*/i, '').replace(/^https?:\/\/(dx\.)?doi\.org\//i, '');
+    const match = pubs.find((p) => p.id === t || p.data.pmid === t || (p.data.doi && p.data.doi.toLowerCase() === t.toLowerCase()));
+    if (match) { if (!site.includes(match)) site.push(match); }
+    else if (/^\d+$/.test(t)) external.push({ label: `PMID ${t}`, url: `https://pubmed.ncbi.nlm.nih.gov/${t}/` });
+    else if (/^10\./.test(t)) external.push({ label: `doi:${t}`, url: `https://doi.org/${t}` });
+  }
+  return { site, external };
+}
+
+const yearOf = (released: string) => (released ? Number(released.slice(0, 4)) : null);
+
+export async function getProducts(): Promise<Product[]> {
+  const [rows, resources, pubs] = await Promise.all([getCollection('products'), getResources(), getPublications()]);
+  const map = new Map<string, Product>();
+  const add = (p: Product) => {
+    const existing = map.get(p.key);
+    if (!existing) { map.set(p.key, p); return; }
+    for (const pub of p.pubs) if (!existing.pubs.includes(pub)) existing.pubs.push(pub);
+    for (const e of p.externalPubs) if (!existing.externalPubs.some((x) => x.url === e.url)) existing.externalPubs.push(e);
+  };
+  const keyOf = (accession: string, doi: string, url: string, name: string) =>
+    slug(accession.split(/[\s(]/)[0] || doi || url || name);
+
+  for (const r of rows) {
+    const d = r.data;
+    const { site, external } = resolvePubs(splitList(d.publications), pubs);
+    add({
+      key: keyOf(d.accession, d.doi, d.url, d.name), name: d.name, type: d.type, category: productCategory(d.type),
+      repository: d.repository, accession: d.accession, doi: d.doi, url: productUrl(d.repository, d.accession, d.doi, d.url),
+      released: d.released, year: yearOf(d.released), version: d.version, keywords: splitList(d.keywords),
+      description: d.description, pubs: site, externalPubs: external, review: 'approved',
+    });
+  }
+  for (const r of resources) {
+    const d = r.data;
+    const typeLabel = resourceTypeLabels[d.type];
+    add({
+      key: keyOf(d.accession ?? '', d.doi ?? '', d.url ?? '', d.name), name: d.name, type: typeLabel,
+      category: d.type === 'software' ? 'software' : d.type === 'dataset' ? 'dataset' : d.type === 'standard' ? 'standard' : 'portal',
+      repository: d.repository ?? '', accession: d.accession ?? '', doi: d.doi ?? '',
+      url: productUrl(d.repository ?? '', d.accession ?? '', d.doi ?? '', d.url ?? ''),
+      released: '', year: null, version: '', keywords: [], description: d.description,
+      pubs: pubs.filter((p) => d.publications.includes(p.id)), externalPubs: [], review: d.review,
+    });
+  }
+  for (const item of publicationData(pubs)) {
+    add({
+      key: keyOf(item.accession ?? '', item.doi ?? '', item.url, item.name), name: item.name,
+      type: dataTypeLabels[item.type], category: item.type === 'code' || item.type === 'software' ? 'software' : item.type === 'dataset' ? 'dataset' : 'standard',
+      repository: item.repository, accession: item.accession ?? '', doi: item.doi ?? '', url: item.url,
+      released: '', year: null, version: '', keywords: [], description: item.label ?? '',
+      pubs: item.pubs, externalPubs: [], review: 'approved',
+    });
+  }
+  return [...map.values()].sort((a, b) => (b.released || '0').localeCompare(a.released || '0') || a.name.localeCompare(b.name));
+}
+
+/** Products linked to a publication. */
+export const productsForPublication = (products: Product[], pubId: string) => products.filter((p) => p.pubs.some((x) => x.id === pubId));
+/** Products linked to a theme through their publications. */
+export const productsForTheme = (products: Product[], themeId: string) => products.filter((p) => p.pubs.some((x) => x.data.themes.includes(themeId)));

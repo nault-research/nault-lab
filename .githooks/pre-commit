@@ -1,0 +1,32 @@
+#!/bin/sh
+# Pre-commit guard: blocks commits that would add embargoed / unreleased
+# products or working spreadsheets to the repository.
+# Enabled once per clone with:   git config core.hooksPath .githooks
+# Bypass (only if you are certain): git commit --no-verify
+
+fail=0
+
+# 1. products.tsv must not contain non-public rows (status = column 9).
+if git diff --cached --name-only --diff-filter=ACM | grep -qx 'src/data/products.tsv'; then
+  bad=$(git show :src/data/products.tsv | awk -F'\t' '
+    /^#/ || NF < 2 { next }
+    !h { h = 1; next }
+    { s = tolower($9); gsub(/^[ "]+|[ "\r]+$/, "", s) }
+    s == "embargo" || s == "private" || s == "submitted" || s == "in preparation" { print "  line " NR ": " $9 " - " substr($1, 1, 60) }')
+  if [ -n "$bad" ]; then
+    echo "Commit blocked: src/data/products.tsv contains embargoed/unreleased rows:" >&2
+    echo "$bad" >&2
+    echo "Remove them (keep them in your private spreadsheet) and commit again." >&2
+    fail=1
+  fi
+fi
+
+# 2. No spreadsheets or files from private/ or internal/ folders.
+files=$(git diff --cached --name-only --diff-filter=ACM | grep -iE '\.(xlsx|xlsm|xls|ods)$|(^|/)(private|internal)/')
+if [ -n "$files" ]; then
+  echo "Commit blocked: these look like internal files:" >&2
+  echo "$files" | sed 's/^/  /' >&2
+  fail=1
+fi
+
+exit $fail

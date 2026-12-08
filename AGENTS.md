@@ -9,6 +9,7 @@ Read this first. Then load only the files the task needs. The map below tells yo
 | Add or edit content | `src/content/<collection>/*.md`, templates in `docs/templates/` |
 | Site name, nav, profiles, contact, crawlers | `src/data/site.yaml` |
 | Homepage text | `src/data/home.yaml` |
+| Datasets, code, standards (Data & Tools) | `src/data/products.tsv` |
 | FAIR and collaborations text | `src/data/pages/*.md` |
 | Record fields and validation | `src/content.config.ts` |
 | Colours, type, spacing | `src/styles/tokens.css` |

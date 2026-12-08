@@ -7,7 +7,7 @@
  */
 import { site, canonical } from './site';
 import { authorName, splitName } from './citations';
-import type { Publication, Person, Resource, Theme, PublicationData } from './content';
+import { isFormer, personDescription, type Publication, type Person, type Theme, type Product } from './content';
 
 type Node = Record<string, unknown>;
 
@@ -19,7 +19,6 @@ export const ids = {
   person: (id: string) => canonical(`/people/${id}/#person`),
   publication: (id: string) => canonical(`/publications/${id}/#article`),
   theme: (id: string) => canonical(`/research/${id}/#topic`),
-  resource: (id: string) => canonical(`/data-tools/#${id}`),
   data: (key: string) => canonical(`/data-tools/#data-${key}`),
 };
 
@@ -82,21 +81,27 @@ export function labNode(): Node {
 export function personNode(p: Person): Node {
   const d = p.data;
   const sameAs = [d.orcid, ...d.links.map((l) => l.url)].filter(Boolean);
+  const former = isFormer(p);
   const node: Node = {
     '@type': 'Person',
     '@id': ids.person(p.id),
     name: d.name,
     url: canonical(`/people/${p.id}/`),
-    jobTitle: d.position,
-    description: d.description,
-    worksFor: { '@id': ids.lab },
-    affiliation: [{ '@id': ids.department }, { '@id': ids.institution }],
+    description: personDescription(p, site.name),
     knowsAbout: [...d.expertise, ...d.interests],
   };
+  if (former) {
+    // Former members: linked to the lab as alumni, not as current staff.
+    node.alumniOf = [{ '@id': ids.lab }];
+  } else {
+    node.jobTitle = d.position;
+    node.worksFor = { '@id': ids.lab };
+    node.affiliation = [{ '@id': ids.department }, { '@id': ids.institution }];
+  }
   if (d.honorificSuffix) node.honorificSuffix = d.honorificSuffix;
   if (sameAs.length) node.sameAs = sameAs;
   if (d.orcid) node.identifier = { '@type': 'PropertyValue', propertyID: 'ORCID', value: d.orcid };
-  if (d.image.src) node.image = canonical(d.image.src);
+  if (d.image?.src) node.image = canonical(d.image.src);
   return node;
 }
 
@@ -148,50 +153,33 @@ export function themeNode(t: Theme): Node {
   };
 }
 
-export function resourceNode(r: Resource): Node {
-  const d = r.data;
-  const type = d.type === 'dataset' ? 'Dataset' : d.type === 'software' ? 'SoftwareSourceCode' : 'CreativeWork';
-  const node: Node = {
-    '@type': type,
-    '@id': ids.resource(r.id),
-    name: d.name,
-    description: d.description,
-    creator: { '@id': ids.lab },
-    citation: d.publications.map((p) => ({ '@id': ids.publication(p) })),
-  };
-  if (d.url) node.url = d.url;
-  if (d.doi) node.identifier = `https://doi.org/${d.doi}`;
-  else if (d.accession) node.identifier = d.accession;
-  if (d.license) node.license = d.license;
-  if (type === 'SoftwareSourceCode' && d.repository) node.codeRepository = d.repository;
-  return node;
-}
-
 /**
- * A dataset or code repository deposited for one or more publications.
- * Name, repository, accession and the citing papers are all visible on the
- * publication page and on Data & Tools.
+ * A research product (dataset, code, standard or data portal). Every field
+ * comes from the product list visible on Data & Tools. The PI is recorded as
+ * a contributor; products are not attributed to the lab as sole creator.
  */
-export function publicationDataNode(item: PublicationData): Node {
-  const type = item.type === 'dataset' ? 'Dataset' : item.type === 'code' || item.type === 'software' ? 'SoftwareSourceCode' : 'CreativeWork';
-  const titles = item.pubs.map((p) => `"${p.data.title.replace(/\.$/, '')}"`).join('; ');
+export function productNode(p: Product): Node {
+  const type = p.category === 'software' ? 'SoftwareSourceCode' : p.category === 'portal' ? 'DataCatalog' : p.category === 'dataset' ? 'Dataset' : 'CreativeWork';
+  const where = [p.repository, p.accession].filter(Boolean).join(' ');
   const node: Node = {
     '@type': type,
-    '@id': ids.data(item.key),
-    name: item.name,
-    description: `${item.repository}${item.accession ? ` ${item.accession}` : ''}, deposited with ${titles} (${site.name}, ${site.institution.name}).`,
-    url: item.url,
-    creator: { '@id': ids.lab },
-    citation: item.pubs.map((p) => ({ '@id': ids.publication(p.id) })),
+    '@id': ids.data(p.key),
+    name: p.name,
+    description: p.description || `${p.type}${where ? ` in ${where}` : ''}${p.pubs.length ? `, associated with ${p.pubs.map((x) => `"${x.data.title.replace(/\.$/, '')}"`).join('; ')}` : ''}.`,
+    contributor: { '@id': ids.person(site.pi.id) },
   };
-  const identifiers = [
-    ...(item.accession ? [{ '@type': 'PropertyValue', propertyID: item.repository, value: item.accession }] : []),
-    ...(item.doi ? [`https://doi.org/${item.doi}`] : []),
-  ];
+  if (p.url) node.url = p.url;
+  const identifiers: unknown[] = [];
+  if (p.accession) identifiers.push({ '@type': 'PropertyValue', propertyID: p.repository || 'accession', value: p.accession });
+  if (p.doi) identifiers.push(`https://doi.org/${p.doi}`);
   if (identifiers.length) node.identifier = identifiers;
-  if (item.license) node.license = item.license;
-  if (type === 'Dataset') node.includedInDataCatalog = { '@type': 'DataCatalog', name: item.repository };
-  if (type === 'SoftwareSourceCode') node.codeRepository = item.url;
+  if (p.released) node.datePublished = p.released;
+  if (p.version) node.version = p.version;
+  if (p.keywords.length) node.keywords = p.keywords;
+  const citations = [...p.pubs.map((x) => ({ '@id': ids.publication(x.id) })), ...p.externalPubs.map((e) => e.url)];
+  if (citations.length) node.citation = citations;
+  if (type === 'Dataset' && p.repository) node.includedInDataCatalog = { '@type': 'DataCatalog', name: p.repository };
+  if (type === 'SoftwareSourceCode' && p.url) node.codeRepository = p.url;
   return node;
 }
 

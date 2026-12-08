@@ -9,11 +9,10 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import ReviewNote from '../../../components/ReviewNote.astro';
 import SciImage from '../../../components/SciImage.astro';
-import ResourceCard from '../../../components/ResourceCard.astro';
 import { url, isProduction } from '../../../lib/site';
-import { getPublications, getThemes, getResources, getPeople, showSummary, typeLabels, pubKeywords, publicationData, dataTypeLabels, type Publication } from '../../../lib/content';
+import { getPublications, getThemes, getPeople, getProducts, productsForPublication, showSummary, typeLabels, pubKeywords, type Publication } from '../../../lib/content';
 import { authorName, citation } from '../../../lib/citations';
-import { breadcrumbNode, publicationNode, publicationDataNode } from '../../../lib/jsonld';
+import { breadcrumbNode, publicationNode, productNode } from '../../../lib/jsonld';
 
 export async function getStaticPaths() {
   const pubs = await getPublications();
@@ -23,17 +22,14 @@ export async function getStaticPaths() {
 const { pub } = Astro.props as { pub: Publication };
 const d = pub.data;
 const { Content } = await render(pub);
-const [pubs, themes, resources, people] = await Promise.all([getPublications(), getThemes(), getResources(), getPeople()]);
+const [pubs, themes, people, products] = await Promise.all([getPublications(), getThemes(), getPeople(), getProducts()]);
 const pubThemes = themes.filter((t) => d.themes.includes(t.id));
-const pubResources = resources.filter((r) => d.datasets.includes(r.id) || d.software.includes(r.id) || r.data.publications.includes(pub.id));
 const memberIds = Object.fromEntries(people.map((p) => [p.data.name, p.id]));
 const preprint = d.preprint ? pubs.find((p) => p.id === d.preprint) : undefined;
 const published = d.publishedVersion ? pubs.find((p) => p.id === d.publishedVersion) : undefined;
-const pubTitles = Object.fromEntries(pubs.map((p) => [p.id, p.data.title.replace(/\.$/, '')]));
 const keywords = pubKeywords(pub);
 // Data/code for this paper; items shared with other papers keep all their citing papers.
-const allData = publicationData(pubs);
-const pubData = allData.filter((item) => item.pubs.some((p) => p.id === pub.id));
+const pubData = productsForPublication(products, pub.id);
 const summaryVisible = showSummary(pub, isProduction);
 const title = d.title.replace(/\.$/, '');
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Publications', path: '/publications/' }, { name: String(d.year), path: `/publications/${pub.id}/` }];
@@ -55,7 +51,7 @@ const meta = [
   ...(d.fullTextUrl ? [{ name: 'citation_fulltext_html_url', content: d.fullTextUrl }] : []),
 ];
 ---
-<BaseLayout title={title} {description} ogType="article" {meta} jsonld={[breadcrumbNode(crumbs), publicationNode(pub, memberIds, keywords), ...pubData.map(publicationDataNode)]}>
+<BaseLayout title={title} {description} ogType="article" {meta} jsonld={[breadcrumbNode(crumbs), publicationNode(pub, memberIds, keywords), ...pubData.map(productNode)]}>
   <article class="container p-wrap">
     <header class="p-head">
       <Breadcrumbs items={crumbs} />
@@ -93,12 +89,12 @@ const meta = [
             <ul class="data-list">
               {pubData.map((item) => (
                 <li>
-                  <span class="dtype mono">{dataTypeLabels[item.type]}</span>
+                  <span class="dtype mono">{item.type}</span>
                   <span>
-                    <a href={item.url} rel="noopener">{item.repository}{item.accession && ` ${item.accession}`}</a>
-                    {item.label && <> — {item.label}</>}
-                    {item.doi && <> · <a href={`https://doi.org/${item.doi}`} rel="noopener">doi:{item.doi}</a></>}
-                    {item.license && <span class="faint"> · {item.license}</span>}
+                    {item.url ? <a href={item.url}>{item.name}</a> : item.name}
+                    <span class="faint"> · {[item.repository, item.accession.split(/[\s(]/)[0]].filter(Boolean).join(' ')}</span>
+                    {item.doi && <> · <a href={`https://doi.org/${item.doi}`}>doi:{item.doi}</a></>}
+                    {' · '}<a href={url(`/data-tools/#data-${item.key}`)}>on Data &amp; Tools</a>
                   </span>
                 </li>
               ))}
@@ -132,12 +128,6 @@ const meta = [
       </aside>
     </div>
 
-    {pubResources.length > 0 && (
-      <section class="block" aria-labelledby="res-title">
-        <h2 id="res-title">Associated data and software</h2>
-        <div class="grid grid-2">{pubResources.map((r) => <ResourceCard resource={r} pubTitles={pubTitles} />)}</div>
-      </section>
-    )}
   </article>
 </BaseLayout>
 <style>
@@ -156,7 +146,7 @@ const meta = [
   .block ul { padding-left: 1.2em; display: grid; gap: var(--sp-2); color: var(--c-muted); }
   .cite { color: var(--c-muted); background: var(--c-surface); padding: var(--sp-4); border-radius: var(--radius); border: 1px solid var(--c-line); line-height: 1.6; }
   .data-list { list-style: none; padding: 0 !important; display: grid; gap: var(--sp-3); color: var(--c-text) !important; }
-  .data-list li { display: grid; grid-template-columns: 5.5rem 1fr; gap: var(--sp-3); align-items: baseline; }
+  .data-list li { display: grid; grid-template-columns: 8rem 1fr; gap: var(--sp-3); align-items: baseline; }
   .dtype { font-size: var(--fs-xs); color: var(--c-faint); text-transform: uppercase; letter-spacing: 0.08em; }
   .side { align-self: start; padding: var(--sp-5); border: 1px solid var(--c-line); border-radius: var(--radius); }
   .side dd { word-break: break-word; }

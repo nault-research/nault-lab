@@ -10,10 +10,10 @@ import SciImage from '../../components/SciImage.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ReviewNote from '../../components/ReviewNote.astro';
 import PublicationItem from '../../components/PublicationItem.astro';
-import ResourceCard from '../../components/ResourceCard.astro';
+import ProductItem from '../../components/ProductItem.astro';
 import PersonCard from '../../components/PersonCard.astro';
 import { url } from '../../lib/site';
-import { getThemes, getPublications, getResources, getPeople, publicationsForTheme, resourcesFor, type Theme } from '../../lib/content';
+import { getThemes, getPublications, getPeople, getProducts, publicationsForTheme, productsForTheme, type Theme } from '../../lib/content';
 import { breadcrumbNode, themeNode } from '../../lib/jsonld';
 
 export async function getStaticPaths() {
@@ -24,13 +24,12 @@ export async function getStaticPaths() {
 const { theme } = Astro.props as { theme: Theme };
 const d = theme.data;
 const { Content } = await render(theme);
-const [themes, pubs, resources, people] = await Promise.all([getThemes(), getPublications(), getResources(), getPeople()]);
+const [themes, pubs, people, products] = await Promise.all([getThemes(), getPublications(), getPeople(), getProducts()]);
 const themePubs = publicationsForTheme(pubs, theme.id);
-const themeResources = resourcesFor(resources, theme.id, themePubs.map((p) => p.id));
-const themePeople = people.filter((p) => d.people.includes(p.id) || p.data.themes.includes(theme.id));
+const themeResources = productsForTheme(products, theme.id);
+const themePeople = people.filter((p) => p.data.current && p.data.role !== 'alumni' && (d.people.includes(p.id) || p.data.themes.includes(theme.id)));
 const related = themes.filter((t) => d.related.includes(t.id));
 const themeNames = Object.fromEntries(themes.map((t) => [t.id, t.data.shortTitle]));
-const pubTitles = Object.fromEntries(pubs.map((p) => [p.id, p.data.title.replace(/\.$/, '')]));
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Research', path: '/research/' }, { name: d.shortTitle, path: `/research/${theme.id}/` }];
 ---
 <BaseLayout title={d.title} description={d.description} jsonld={[breadcrumbNode(crumbs), themeNode(theme)]}>
@@ -66,7 +65,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Research', path: '/researc
     {themeResources.length > 0 && (
       <section class="container t-section" aria-labelledby="res-title">
         <h2 id="res-title">Datasets and software</h2>
-        <div class="grid grid-2">{themeResources.map((r) => <ResourceCard resource={r} pubTitles={pubTitles} />)}</div>
+        <ul class="prod-list">{themeResources.map((r) => <ProductItem product={r} />)}</ul>
       </section>
     )}
 
@@ -95,7 +94,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Research', path: '/researc
   .questions ol { padding-left: 1.2em; display: grid; gap: var(--sp-3); color: var(--c-muted); }
   .t-section { padding-block: var(--sp-7); border-top: 1px solid var(--c-line); }
   .t-section h2 { margin-bottom: var(--sp-5); }
-  .pub-list { list-style: none; padding: 0; }
+  .pub-list, .prod-list { list-style: none; padding: 0; }
   .related { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-3); }
   .related a { display: inline-block; padding: 0.5em 0.9em; border: 1px solid var(--c-line-strong); border-left: 3px solid var(--accent); text-decoration: none; border-radius: var(--radius); }
 </style>

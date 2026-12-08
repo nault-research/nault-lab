@@ -6,7 +6,7 @@ import SciImage from '../../components/SciImage.astro';
 import ReviewNote from '../../components/ReviewNote.astro';
 import PublicationItem from '../../components/PublicationItem.astro';
 import { site, url, verifiedProfiles } from '../../lib/site';
-import { getPeople, getPublications, getThemes, type Person } from '../../lib/content';
+import { getPeople, getPublications, getThemes, isFormer, personImage, personDescription, type Person } from '../../lib/content';
 import { authorName } from '../../lib/citations';
 import { breadcrumbNode, personNode } from '../../lib/jsonld';
 
@@ -30,18 +30,25 @@ const links = isPI ? [...verifiedProfiles(), ...d.links.map((l) => ({ label: l.l
 const fullName = `${d.name}${d.honorificSuffix ? `, ${d.honorificSuffix}` : ''}`;
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'People', path: '/people/' }, { name: d.name, path: `/people/${person.id}/` }];
 ---
-<BaseLayout title={fullName} description={d.description} ogType="profile" pageType="ProfilePage" jsonld={[breadcrumbNode(crumbs), personNode(person)]}>
+<BaseLayout title={fullName} description={personDescription(person, site.name)} ogType="profile" pageType="ProfilePage" jsonld={[breadcrumbNode(crumbs), personNode(person)]}>
   <article class="container prof">
     <div class="prof-head">
       <div class="prof-text">
         <Breadcrumbs items={crumbs} />
         <h1>{fullName}</h1>
-        <p class="lede">{d.position}{d.affiliation ? `, ${d.affiliation}` : isPI ? `, ${site.department.name}, ${site.institution.name}` : ''}</p>
+        {isFormer(person) ? (
+          <>
+            <p class="lede">Former {d.position}, {site.name}{d.years && ` (${d.years})`}</p>
+            {d.nowAt && <p class="muted">Now: {d.nowAt}</p>}
+          </>
+        ) : (
+          <p class="lede">{d.position}{d.affiliation ? `, ${d.affiliation}` : isPI ? `, ${site.department.name}, ${site.institution.name}` : ''}</p>
+        )}
         {d.pronouns && <p class="faint">{d.pronouns}</p>}
         <ReviewNote status={d.review} />
         {d.orcid && <p class="mono"><a href={d.orcid} rel="noopener">ORCID {d.orcid.replace('https://orcid.org/', '')}</a></p>}
       </div>
-      <div class="prof-img"><SciImage {...d.image} priority /></div>
+      <div class="prof-img"><SciImage {...personImage(person)} priority /></div>
     </div>
 
     <div class="prof-body">

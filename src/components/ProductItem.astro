@@ -1,0 +1,57 @@
+---
+/**
+ * One research product (dataset, code, standard, portal) in a list.
+ * data-* attributes drive the optional filter script on Data & Tools.
+ */
+import ReviewNote from './ReviewNote.astro';
+import { url } from '../lib/site';
+import { keywordKey, type Product } from '../lib/content';
+interface Props { product: Product; headingLevel?: 'h2' | 'h3' }
+const { product: p, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const accessionLabel = p.accession.split(/[\s(]/)[0] === p.accession ? p.accession : p.accession;
+---
+<li
+  class="prod"
+  id={`data-${p.key}`}
+  data-type={keywordKey(p.type)}
+  data-repository={keywordKey(p.repository || 'other')}
+  data-year={p.year ?? ''}
+  data-linked={String(p.pubs.length + p.externalPubs.length > 0)}
+>
+  <p class="prod-meta mono">
+    {p.year && <span class="yr">{p.year}</span>}{p.year && ' · '}{p.type}{p.repository && <> · {p.repository}</>}{p.version && <> · v{p.version}</>}
+  </p>
+  <H class="prod-name">{p.url ? <a href={p.url}>{p.name}</a> : p.name}</H>
+  <ReviewNote status={p.review} />
+  {p.description && <p class="prod-desc">{p.description}</p>}
+  <p class="prod-ids">
+    {p.accession && <span class="mono">{p.url ? <a href={p.url}>{accessionLabel}</a> : accessionLabel}</span>}
+    {p.accession && p.doi && ' · '}
+    {p.doi && <a href={`https://doi.org/${p.doi}`}>doi:{p.doi}</a>}
+    {!p.accession && !p.doi && p.url && <a href={p.url}>{p.url.replace(/^https?:\/\//, '')}</a>}
+  </p>
+  {(p.pubs.length > 0 || p.externalPubs.length > 0) && (
+    <p class="prod-pubs">
+      <span class="lbl">{p.pubs.length + p.externalPubs.length > 1 ? 'Publications' : 'Publication'}:</span>{' '}
+      {p.pubs.map((pub, i) => <>{i > 0 && '; '}<a href={url(`/publications/${pub.id}/`)}>{pub.data.title.replace(/\.$/, '')}</a> ({pub.data.year})</>)}
+      {p.externalPubs.map((e, i) => <>{(p.pubs.length > 0 || i > 0) && '; '}<a href={e.url}>{e.label}</a></>)}
+    </p>
+  )}
+  {p.keywords.length > 0 && <ul class="tags" aria-label="Keywords">{p.keywords.map((k) => <li class="tag">{k}</li>)}</ul>}
+</li>
+<style>
+  .prod { display: grid; gap: 0.35rem; padding-block: var(--sp-5); border-top: 1px solid var(--c-line); justify-items: start; }
+  .prod-meta { color: var(--c-faint); font-size: var(--fs-xs); letter-spacing: 0.04em; }
+  .yr { color: var(--c-muted); }
+  .prod-name { font-family: var(--font-serif); font-weight: 400; font-size: 1.2rem; line-height: 1.3; }
+  .prod-name a { text-decoration: none; }
+  .prod-name a:hover { text-decoration: underline; text-decoration-color: var(--c-line-strong); }
+  .prod-desc { font-size: var(--fs-sm); color: var(--c-muted); max-width: var(--w-prose); }
+  .prod-ids { font-size: var(--fs-sm); color: var(--c-faint); word-break: break-word; }
+  .prod-ids a { color: var(--c-muted); }
+  .prod-pubs { font-size: var(--fs-sm); color: var(--c-muted); max-width: 60rem; }
+  .prod-pubs .lbl { color: var(--c-faint); }
+  .tags { margin-top: var(--sp-2); }
+  .prod[hidden] { display: none; }
+</style>

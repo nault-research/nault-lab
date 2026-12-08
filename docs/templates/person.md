@@ -16,7 +16,10 @@ interests: []
 themes: []
 # orcid: https://orcid.org/0000-0000-0000-0000
 links: []
-current: true
+current: true          # false = moves to "Former lab members" (a list, no card)
+# Former members only (both optional):
+# years: "2021–2025"                                  # time in the lab
+# nowAt: "Postdoctoral fellow, University of X"       # where they are now, if known
 review: draft
 ---
 

@@ -1,0 +1,66 @@
+# Data, code and other research products shown on the Data & Tools page.
+# One row per product; columns are separated by TABs. Edit in Excel and save as
+# "Text (Tab delimited)", or in any text editor.
+#
+# Only rows with status "Public" are published. NEVER add embargoed, private,
+# submitted or in-preparation products to this file — the repository and its
+# history may become public. The content check and the pre-commit hook reject
+# such rows. Keep them in your private spreadsheet until they are released.
+#
+# Columns
+#   name          Title of the dataset / code / standard (required)
+#   type          Transcriptomics | ChIP-seq | Metabolomics | Imaging | Dataset | Code | Reporting standard | Data portal (required)
+#   repository    GEO, SRA, MetaboLights, Metabolomics Workbench, Zenodo, Dryad, figshare, Harvard Dataverse, …
+#   accession     e.g. GSE184506 — for GEO/SRA/MetaboLights/BioImage Archive/ArrayExpress the link is built automatically
+#   doi           without https://doi.org/  (used for the link when there is no url/auto-link)
+#   url           only if the link can't be built from accession/doi
+#   released      YYYY-MM-DD, YYYY-MM or YYYY
+#   version       optional
+#   status        Public | Embargo | Private | Submitted | In preparation   (only Public is shown)
+#   publications  PMIDs and/or DOIs separated by ";" — linked to the paper's page when it is on this site
+#   keywords      optional, separated by ";"
+#   description   optional, one or two sentences
+name	type	repository	accession	doi	url	released	version	status	publications	keywords	description
+Nuclei Isolation from Rat and Bovine White Adipose Tissue for Single-Nuclei RNA Sequencing	Transcriptomics	GEO	GSE320334			2026-04-01		Public			
+Bulk muscle RNA-sequencing of mice co-exposed to simvastatin and 2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD)	Transcriptomics	GEO	GSE285071			2026-01-01		Public			
+Effects of TCDD on gene expression in hepatocytes isolated from WT and PkmΔDRE mice	Transcriptomics	GEO	GSE309637			2025-12-09		Public	41303339		
+Docosahexaenoic Acid Enhances Dexamethasone-Mediated Suppression of Interferon-Regulated Genes in NZBWF1 Macrophages: Implications for Steroid-Sparing Lupus Treatment	Transcriptomics	GEO	GSE298247			2025-10-28		Public	41169395		
+Single cell transcriptomic profiling of human CD19+ B cells enriched for CD5+ Innate-like B cells	Transcriptomics	GEO	GSE221199			2024-12-04		Public			
+Dose-dependent changes in gonadal white adipose tissue in TCDD-elicited steatohepatitis	Transcriptomics	GEO	GSE272683			2024-10-29		Public	39484576; 40676134		
+Bulk RNA-sequencing of kidneys from male C57BL/6 mice subacutely exposed to TCDD	Transcriptomics	GEO	GSE272652			2024-10-22		Public	39484576; 40676134		
+Time-Course Analysis of Hepatic Single-Nuclei RNA-Sequencing in Mice Treated with 2,3,7,8-Tetrachlorodibenzo-p-dioxin (TCDD)	Transcriptomics	GEO	GSE254121			2024-08-20		Public	39198768		
+A Cell Atlas of the Dahl SS Thoracic Aortic Perivascular Adipose Tissue	Transcriptomics	GEO	GSE244451			2023-11-09		Public	37873456		
+Characterizing the Impact of Simvastatin on TCDD-Induced Liver Injury Utilizing Single-Nuclei RNA Sequencing	Transcriptomics	GEO	GSE211018			2023-10-11		Public	37789023		
+Effect of thermoneutral housing conditions on the hepatotoxicity of 2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD) in male C57BL/6 mice	Transcriptomics	GEO	GSE203300			2023-09-18		Public			
+Dose-response hepatic single nuclei RNA sequencing of 2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD) treated mice	Transcriptomics	GEO	GSE184506			2022-05-10		Public	35061903; 37602218; 39484576; 40676134		
+RNA-Seq Analysis of Dose-Dependent TCDD-Elicited Colonic Gene Expression in Male Mice	Transcriptomics	GEO	GSE171941			2021-12-31		Public			
+RNA-Seq Analysis of Dose-Dependent TCDD-Elicited Ileal Gene Expression in Male Mice	Transcriptomics	GEO	GSE171942			2021-12-31		Public			
+RNA-sequencing of 14 diverse mouse strains treated with 2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD)	Transcriptomics	GEO	GSE167328			2021-05-01		Public			
+Application of singe nuclei RNA sequencing to assess the hepatic effects of 2,3,7,8-tetrachlorodibenzo-p-dioxin	Transcriptomics	GEO	GSE148339			2020-09-01		Public			
+Hepatic pyruvate kinase muscle isoform 2 (Pkm2) induction in response to 2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD)-elicited oxidative stress is independent of NRF2 (RNA-Seq)	Transcriptomics	GEO	GSE109863			2018-06-07		Public			
+Hepatic pyruvate kinase muscle isoform 2 (Pkm2) induction in response to 2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD)-elicited oxidative stress is independent of NRF2 (ChIP-Seq)	ChIP-seq	GEO	GSE109865			2018-06-07		Public			
+Comparison of hepatic NRF2 and AHR binding in 2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD) treated mice demonstrates NRF2-independent PKM2 induction	ChIP-seq	GEO	GSE109866			2018-06-07		Public			
+AHR ChIP-Seq of male mouse liver following 2 hour TCDD exposure	ChIP-seq	GEO	GSE97634			2017-04-12		Public			
+AHR ChIP-Seq of female mouse liver following 2 hour TCDD exposure	ChIP-seq	GEO	GSE97636			2017-04-12		Public			
+Dose-dependent metabolic reprogramming and differential gene expression in TCDD-elicited hepatic fibrosis	Transcriptomics	GEO	GSE81990			2016-09-01		Public			
+RNA-Seq Versus Oligonucleotide Array Assessment of Dose-Dependent TCDD-elicited Hepatic Gene Expression in Mice [RNA-Seq]	Transcriptomics	GEO	GSE62902			2015-02-10		Public			
+RNA-Seq Versus Oligonucleotide Array Assessment of Dose-Dependent TCDD-elicited Hepatic Gene Expression in Mice	Transcriptomics	GEO	GSE62903			2015-02-10		Public			
+RNA-Seq Versus Oligonucleotide Array Assessment of Dose-Dependent TCDD-elicited Hepatic Gene Expression in Mice [Array]	Transcriptomics	GEO	GSE62850			2015-02-10		Public			
+TCDD-elicited effects on metabolite levels in liver of male mice treated with sesame oil	Metabolomics	Metabolomics Workbench	PR000916 (ST001376, ST001379)	10.21228/M8912S		2021-08-02		Public			
+Prj171_Mm_TCDD_RDDR-28D_Male	Metabolomics	Metabolomics Workbench	PR001717 (ST002756, ST003529)	10.21228/M8RX4J		2023-06-19		Public			
+Gas chromatography - mass spectrometry (GC-MS) of liver hepatic extracts from adult male C57BL/6NCrl mice exposed to 2,3,7,8-tetrachlorodibenzo-p-dioxin	Metabolomics	Metabolomics Workbench	PR002135 (ST003476)	10.21228/M8NG0M		2024-09-11		Public			
+Shift in the urinary metabolome associated with 2,3,7,8-tetrachlorodibenzo-p-dioxin activation of the hepatic aryl hydrocarbon receptor	Metabolomics	Metabolomics Workbench	PR002403 (ST003845)	10.21228/M81C2R		2025-03-24		Public	40676134		
+Targeted metabolomic analysis in hepatic extracts, serum, and urine of female mice gavaged with TCDD every 4 days for 28 days	Metabolomics	MetaboLights	MTBLS225			2017-02-02		Public			
+MIATE: Minimum Information about Animal Toxicology Experiments	Code	Zenodo		10.5281/zenodo.7667576		2023-02-22	3.0.1	Public			
+Computational identification of dioxin response elements in human, mouse, and rat genomes	Dataset	Harvard Dataverse		10.7910/DVN/JASCVZ		2019-02-08		Public	26582802		
+AHR ChIP-Seq of male mouse liver following 2 hour TCDD exposure	ChIP-seq	Harvard Dataverse		10.7910/DVN/O1P0X3		2018-09-24		Public	28213091		
+Complete Seurat R data object of single-nuclei expression in livers of TCDD treated mice	Dataset	Harvard Dataverse		10.7910/DVN/WGFSNO		2020-07-28		Public	10.1101/2020.04.07.030478		
+CellphoneDB analysis of dose-response single-nuclei RNAseq data	Dataset	Harvard Dataverse		10.7910/DVN/VOJI8A		2022-08-02		Public	10.1101/2022.06.15.496321		
+A Cell Atlas of Thoracic Aortic Perivascular Adipose Tissue: a focus on mechanotransducers	Dataset	figshare		10.6084/m9.figshare.c.7123246		2024-03-18		Public	38517229		
+Single nuclei RNA sequencing assessment of the hepatic effects of 2,3,7,8-tetrachlorodibenzo-p-dioxin	Dataset	figshare		10.6084/m9.figshare.c.5075429.v1		2020-01-01		Public	32791302		
+FAIRsharing record for: Minimum Information about Animal Toxicology Experiments	Reporting standard	FAIRsharing		10.25504/fairsharing.wyscse		2020		Public			
+Application of a metabolic network-based graph neural network for the identification of toxicant-induced perturbations	Dataset	Dryad		10.5061/dryad.k3j9kd5kz		2025-06-09		Public	40445920		
+Single cell transcriptomics shows dose-dependent disruption of hepatic zonation by TCDD in mice	Dataset	Dryad		10.5061/dryad.547d7wmc5		2022-10-21		Public	36222588		
+Reticula_GNN: Application of a metabolic network-based graph neural network for the identification of toxicant-induced perturbations	Code	Zenodo		10.5281/zenodo.15264946		2025-04-22		Public	40445920		
+ToxDataCommons	Data portal				https://toxdatacommons.com						
+PVAT PPG Commons	Data portal				https://data.pvatppgmsu.com						

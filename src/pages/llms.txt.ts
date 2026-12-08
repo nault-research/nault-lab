@@ -6,11 +6,11 @@
  */
 import type { APIRoute } from 'astro';
 import { site, canonical } from '../lib/site';
-import { getThemes, getPublications, getResources, publicationData } from '../lib/content';
+import { getThemes, getPublications, getProducts } from '../lib/content';
 
 export const GET: APIRoute = async () => {
   if (!site.llmsTxt) return new Response('', { status: 404 });
-  const [themes, pubs, resources] = await Promise.all([getThemes(), getPublications(), getResources()]);
+  const [themes, pubs, products] = await Promise.all([getThemes(), getPublications(), getProducts()]);
   const out = [
     `# ${site.name}`,
     '',
@@ -31,13 +31,13 @@ export const GET: APIRoute = async () => {
   if (pubs.length) {
     out.push('', '## Publications', ...pubs.map((p) => `- [${p.data.title.replace(/\.$/, '')}](${canonical(`/publications/${p.id}/`)}) — ${p.data.journal}, ${p.data.year}${p.data.doi ? `. https://doi.org/${p.data.doi}` : ''}`));
   }
-  const pubData = publicationData(pubs);
-  if (pubData.length) {
-    out.push('', '## Data and code deposited with our publications', ...pubData.map((d) => `- [${d.name}](${d.url}) (${d.repository}${d.accession ? ` ${d.accession}` : ''}) — for ${d.pubs.map((p) => `[${p.data.title.replace(/\.$/, '')}](${canonical(`/publications/${p.id}/`)})`).join('; ')}`));
+  if (products.length) {
+    out.push('', '## Data, code and standards', ...products.map((p) => {
+      const where = [p.repository, p.accession.split(/[\s(]/)[0] || (p.doi ? `doi:${p.doi}` : '')].filter(Boolean).join(' ');
+      const papers = p.pubs.map((x) => `[${x.data.title.replace(/\.$/, '')}](${canonical(`/publications/${x.id}/`)})`).join('; ');
+      return `- [${p.name}](${p.url || canonical(`/data-tools/#data-${p.key}`)}) — ${p.type}${where ? `, ${where}` : ''}${p.released ? `, ${p.released.slice(0, 4)}` : ''}${papers ? `; for ${papers}` : ''}`;
+    }));
   }
-  if (resources.length) {
-    out.push('', '## Data and software', ...resources.map((r) => `- [${r.data.name}](${r.data.url ?? canonical(`/data-tools/#${r.id}`)}): ${r.data.description}`));
-  }
-  out.push('', '## Machine-readable data', `- [Publications (JSON)](${canonical('/publications.json')})`, `- [Publications (BibTeX)](${canonical('/publications.bib')})`, `- [Research themes (JSON)](${canonical('/research.json')})`, `- [Resources (JSON)](${canonical('/resources.json')})`, '');
+  out.push('', '## Machine-readable data', `- [Publications (JSON)](${canonical('/publications.json')})`, `- [Publications (BibTeX)](${canonical('/publications.bib')})`, `- [Research themes (JSON)](${canonical('/research.json')})`, `- [Data, code and standards (JSON)](${canonical('/resources.json')})`, '');
   return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

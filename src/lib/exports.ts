@@ -6,7 +6,7 @@
  */
 import { canonical, isProduction } from './site';
 import { authorName } from './citations';
-import { showSummary, pubKeywords, type Publication, type Theme, type Resource, type PublicationData } from './content';
+import { showSummary, pubKeywords, type Publication, type Theme, type Product } from './content';
 
 export const EXPORT_SCHEMA_VERSION = '1.0';
 
@@ -61,33 +61,22 @@ export const themeRecord = (t: Theme) => ({
   review: t.data.review,
 });
 
-export const resourceRecord = (r: Resource) => ({
-  id: r.id,
-  url: canonical(`/data-tools/#${r.id}`),
-  name: r.data.name,
-  type: r.data.type,
-  description: r.data.description,
-  doi: r.data.doi ?? null,
-  accession: r.data.accession ?? null,
-  repository: r.data.repository ?? null,
-  externalUrl: r.data.url ?? null,
-  license: r.data.license ?? null,
-  publications: r.data.publications,
-  themes: r.data.themes,
-  review: r.data.review,
-});
-
-export const publicationDataRecord = (item: PublicationData) => ({
-  id: `data-${item.key}`,
-  url: canonical(`/data-tools/#data-${item.key}`),
-  name: item.name,
-  type: item.type,
-  repository: item.repository,
-  accession: item.accession ?? null,
-  doi: item.doi ?? null,
-  externalUrl: item.url,
-  license: item.license ?? null,
-  publications: item.pubs.map((p) => p.id),
+/** Public product record (only fields shown on Data & Tools). */
+export const productRecord = (p: Product) => ({
+  id: `data-${p.key}`,
+  url: canonical(`/data-tools/#data-${p.key}`),
+  name: p.name,
+  type: p.type,
+  category: p.category,
+  repository: p.repository || null,
+  accession: p.accession || null,
+  doi: p.doi || null,
+  externalUrl: p.url || null,
+  released: p.released || null,
+  version: p.version || null,
+  keywords: p.keywords,
+  publications: p.pubs.map((x) => x.id),
+  externalPublications: p.externalPubs,
 });
 
 export const json = (body: unknown) =>

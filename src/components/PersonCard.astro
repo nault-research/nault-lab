@@ -13,7 +13,7 @@
 import SciImage from './SciImage.astro';
 import ReviewNote from './ReviewNote.astro';
 import { site, url, verifiedProfiles } from '../lib/site';
-import type { Person } from '../lib/content';
+import { personImage, type Person } from '../lib/content';
 interface Props { person: Person; headingLevel?: 'h2' | 'h3' }
 const { person, headingLevel = 'h3' } = Astro.props;
 const d = person.data;
@@ -33,7 +33,7 @@ const backId = `pc-back-${person.id}`;
 <article class="pc" data-person-card>
   <div class="pc-inner">
     <div class="pc-face pc-front">
-      <SciImage {...d.image} ratio="4/5" />
+      <SciImage {...personImage(person)} ratio="4/5" />
       <div class="pc-caption">
         <H class="pc-name"><a href={profileUrl}>{fullName}</a></H>
         <p class="pc-role">{d.position}</p>
@@ -46,6 +46,7 @@ const backId = `pc-back-${person.id}`;
     </div>
 
     <div class="pc-face pc-back" id={backId}>
+      <span class="pc-flip-hint pc-back-hint" aria-hidden="true">Photo ↻</span>
       <p class="pc-back-name">{fullName}</p>
       <p class="pc-role">{d.position}</p>
       {tags.length > 0 && (
@@ -86,7 +87,12 @@ const backId = `pc-back-${person.id}`;
     };
     // Always move focus with the flip, so it never stays on a face that just became inert.
     toBack.addEventListener('click', (e) => { e.preventDefault(); set(true, true); });
-    toFront.addEventListener('click', (e) => { e.preventDefault(); set(false, true); });
+    // Anywhere on the back (except its links) flips the card back; this includes the Back button.
+    back.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) return;
+      e.preventDefault();
+      set(false, true);
+    });
     card.addEventListener('keydown', (e) => { if (e.key === 'Escape' && card.classList.contains('is-flipped')) set(false, true); });
   }
 </script>
@@ -107,9 +113,11 @@ const backId = `pc-back-${person.id}`;
 
   /* ---- Enhanced (JavaScript) flip mode ---- */
   .pc.is-enhanced { perspective: 1400px; }
-  .pc.is-enhanced .pc-inner { display: grid; transition: transform 0.6s var(--ease); transform-style: preserve-3d; }
+  .pc.is-enhanced .pc-inner { position: relative; display: grid; transition: transform 0.6s var(--ease); transform-style: preserve-3d; }
   .pc.is-enhanced .pc-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  /* The front sets the card's height; a longer back scrolls inside it. */
   .pc.is-enhanced .pc-back {
+    position: absolute; inset: 0; overflow-y: auto; cursor: pointer;
     margin-top: 0; transform: rotateY(180deg);
     border-top: 2px solid var(--c-cyan);
     align-content: start;
@@ -128,7 +136,9 @@ const backId = `pc-back-${person.id}`;
     background: rgb(10 15 14 / 0.75); color: var(--c-muted);
     opacity: 0; transition: opacity 0.2s var(--ease);
   }
-  .pc-front:hover .pc-flip-hint, .pc-flip:focus-visible .pc-flip-hint { opacity: 1; }
+  .pc-front:hover .pc-flip-hint, .pc-flip:focus-visible .pc-flip-hint, .pc-back:hover .pc-back-hint { opacity: 1; }
+  .pc-back-hint { display: none; }
+  .pc.is-enhanced .pc-back-hint { display: block; }
   .pc-flip:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4px; }
   .pc-flip-back {
     justify-self: start; margin-top: var(--sp-3);

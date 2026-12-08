@@ -1,53 +1,105 @@
 ---
+/**
+ * Data & Tools: one filterable list of research products (datasets, code,
+ * standards, data portals). The complete list is in the HTML; the filter
+ * form appears only when JavaScript runs and filters the existing items.
+ * Sources: src/data/products.tsv, src/content/resources/, and `data:` lists
+ * in publication records (see getProducts in src/lib/content.ts).
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import ResourceCard from '../../components/ResourceCard.astro';
-import DataLinkCard from '../../components/DataLinkCard.astro';
+import ProductItem from '../../components/ProductItem.astro';
 import { site, url } from '../../lib/site';
-import { getResources, getPublications, publicationData } from '../../lib/content';
-import { breadcrumbNode, resourceNode, publicationDataNode } from '../../lib/jsonld';
+import { getProducts, keywordKey } from '../../lib/content';
+import { breadcrumbNode, productNode } from '../../lib/jsonld';
 
-const [resources, pubs] = await Promise.all([getResources(), getPublications()]);
-const pubTitles = Object.fromEntries(pubs.map((p) => [p.id, p.data.title.replace(/\.$/, '')]));
-// Data and code listed in publication records (`data:`), plus standalone resource records.
-const pubData = publicationData(pubs);
-const sections = [
-  { id: 'datasets', title: 'Public research datasets', types: ['dataset'], dataTypes: ['dataset'] },
-  { id: 'software', title: 'Computational tools and code', types: ['software'], dataTypes: ['code', 'software'] },
-  { id: 'explorers', title: 'Data exploration resources', types: ['explorer'], dataTypes: [] as string[] },
-  { id: 'infrastructure', title: 'Protocols, standards and infrastructure', types: ['standard', 'infrastructure'], dataTypes: ['protocol', 'other'] },
-].map((s) => ({
-  ...s,
-  items: resources.filter((r) => s.types.includes(r.data.type)),
-  data: pubData.filter((d) => s.dataTypes.includes(d.type)),
-}));
+const products = await getProducts();
+const count = (values: string[]) => {
+  const m = new Map<string, number>();
+  for (const v of values) m.set(v, (m.get(v) ?? 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+};
+const types = count(products.map((p) => p.type));
+const repositories = count(products.map((p) => p.repository || 'Other'));
+const years = [...new Set(products.map((p) => p.year).filter((y): y is number => !!y))].sort((a, b) => b - a);
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Data & Tools', path: '/data-tools/' }];
-const description = `Public datasets, software and data exploration resources from the ${site.name} at ${site.institution.name}.`;
+const description = `Public datasets, code and data standards from ${site.pi.name} and the ${site.name} (${site.institution.name}): GEO, Metabolomics Workbench, Zenodo, Dryad and more.`;
 ---
-<BaseLayout title="Data & Tools" {description} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs), ...resources.map(resourceNode), ...pubData.map(publicationDataNode)]}>
+<BaseLayout title="Data & Tools" {description} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs), ...products.map(productNode)]}>
   <div class="container page-head">
     <Breadcrumbs items={crumbs} />
     <h1>Data &amp; Tools</h1>
-    <p class="lede">Datasets are deposited in public scientific repositories; this page links to them. See also our approach to <a href={url('/data-tools/fair-science/')}>FAIR science</a>, or download the <a href={url('/resources.json')}>resource list as JSON</a>.</p>
-    <nav aria-label="On this page"><ul class="toc">{sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ul></nav>
+    <p class="lede">
+      {products.length} public datasets, code repositories and data standards to which {site.pi.name} contributed,
+      deposited in community repositories. See also our approach to <a href={url('/data-tools/fair-science/')}>FAIR science</a>,
+      or download the list as <a href={url('/resources.json')}>JSON</a>.
+    </p>
+    {types.length > 0 && (
+      <ul class="summary" aria-label="Products by type">
+        {types.map(([t, n]) => <li><span class="n">{n}</span> {t}</li>)}
+      </ul>
+    )}
   </div>
-  <div class="container secs">
-    {sections.map((s) => (
-      <section id={s.id} aria-labelledby={`${s.id}-h`}>
-        <h2 id={`${s.id}-h`}>{s.title}</h2>
-        {s.items.length + s.data.length > 0
-          ? <div class="grid grid-2">
-              {s.items.map((r) => <ResourceCard resource={r} pubTitles={pubTitles} />)}
-              {s.data.map((d) => <DataLinkCard item={d} />)}
-            </div>
-          : <p class="faint">No records yet.</p>}
-      </section>
-    ))}
+
+  <div class="container">
+    <form class="filters" data-filters hidden aria-label="Filter datasets and tools">
+      <label>Type
+        <select name="type"><option value="">All types</option>{types.map(([t]) => <option value={keywordKey(t)}>{t}</option>)}</select>
+      </label>
+      <label>Repository
+        <select name="repository"><option value="">All repositories</option>{repositories.map(([r]) => <option value={keywordKey(r)}>{r}</option>)}</select>
+      </label>
+      <label>Year
+        <select name="year"><option value="">All years</option>{years.map((y) => <option value={y}>{y}</option>)}</select>
+      </label>
+      <label class="check"><input type="checkbox" name="linked" /> Linked to a publication</label>
+      <p class="count mono" aria-live="polite" data-count></p>
+    </form>
+
+    {products.length > 0 ? (
+      <ul class="prod-list" data-prod-list>
+        {products.map((p) => <ProductItem product={p} headingLevel="h2" />)}
+      </ul>
+    ) : (
+      <p class="faint">No public products yet. Add rows to <code>src/data/products.tsv</code>.</p>
+    )}
   </div>
 </BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-prod-list] > li')];
+  const count = document.querySelector('[data-count]');
+  if (form && items.length) {
+    form.hidden = false;
+    const apply = () => {
+      const f = new FormData(form);
+      const type = f.get('type'), repo = f.get('repository'), year = f.get('year'), linked = f.get('linked');
+      let shown = 0;
+      for (const li of items) {
+        const ok =
+          (!type || li.dataset.type === type) &&
+          (!repo || li.dataset.repository === repo) &&
+          (!year || li.dataset.year === year) &&
+          (!linked || li.dataset.linked === 'true');
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      if (count) count.textContent = `Showing ${shown} of ${items.length}`;
+    };
+    form.addEventListener('change', apply);
+    apply();
+  }
+</script>
+
 <style>
   .page-head { display: grid; gap: var(--sp-4); padding-block: var(--sp-8) var(--sp-6); }
-  .toc { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); font-size: var(--fs-sm); }
-  .secs { display: grid; gap: var(--sp-8); padding-bottom: var(--sp-8); }
-  .secs h2 { margin-bottom: var(--sp-5); }
+  .summary { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); font-size: var(--fs-sm); color: var(--c-muted); }
+  .summary .n { font-family: var(--font-mono); color: var(--c-text); }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-5); align-items: end; padding: var(--sp-5); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); margin-bottom: var(--sp-6); }
+  .filters label { display: grid; gap: 0.3rem; font-size: var(--fs-xs); font-family: var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-faint); }
+  .filters select { background: var(--c-bg); border: 1px solid var(--c-line-strong); border-radius: var(--radius); padding: 0.45rem 0.6rem; font-family: var(--font-sans); font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; color: var(--c-text); max-width: 16rem; }
+  .filters .check { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.5rem; }
+  .count { margin-left: auto; color: var(--c-muted); padding-bottom: 0.5rem; }
+  .prod-list { list-style: none; padding: 0; padding-bottom: var(--sp-8); }
 </style>

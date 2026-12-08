@@ -3,14 +3,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import PersonCard from '../../components/PersonCard.astro';
 import { site } from '../../lib/site';
-import { getPeople, roleLabels, type Person } from '../../lib/content';
+import { getPeople, roleLabels, isFormer, type Person } from '../../lib/content';
+import { url } from '../../lib/site';
 import { breadcrumbNode, personNode, ids } from '../../lib/jsonld';
 import { canonical } from '../../lib/site';
 
 const people = await getPeople();
+// Current members are shown as cards, grouped by role; former members as a list below.
 const groups = (Object.keys(roleLabels) as Person['data']['role'][])
-  .map((role) => ({ role, label: roleLabels[role], members: people.filter((p) => (role === 'alumni' ? !p.data.current || p.data.role === 'alumni' : p.data.current && p.data.role === role)) }))
+  .filter((role) => role !== 'alumni')
+  .map((role) => ({ role, label: roleLabels[role], members: people.filter((p) => !isFormer(p) && p.data.role === role) }))
   .filter((g) => g.members.length > 0);
+const former = people.filter(isFormer);
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'People', path: '/people/' }];
 // Every visible card is also described in structured data, linked to its profile page.
 const peopleLd = [
@@ -37,6 +41,21 @@ const description = `Members of the ${site.name} at ${site.institution.name}, le
         <div class="grid grid-4">{g.members.map((p) => <PersonCard person={p} />)}</div>
       </section>
     ))}
+    {former.length > 0 && (
+      <section aria-labelledby="g-former" class="former">
+        <h2 id="g-former" class="eyebrow">Former lab members</h2>
+        <ul class="former-list">
+          {former.map((p) => (
+            <li>
+              <a class="f-name" href={url(`/people/${p.id}/`)}>{p.data.name}{p.data.honorificSuffix && `, ${p.data.honorificSuffix}`}</a>
+              <span class="f-role">{p.data.position}{p.data.years && <span class="f-years mono"> · {p.data.years}</span>}</span>
+              {p.data.nowAt && <span class="f-now">Now: {p.data.nowAt}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     <section aria-labelledby="join" class="join">
       <h2 id="join">Opportunities</h2>
       <p class="muted">Prospective students, postdoctoral researchers and collaborators are welcome to get in touch. See the <a href={(site.profiles.institutional as { url: string }).url}>institutional profile</a> for contact details.</p>
@@ -44,6 +63,14 @@ const description = `Members of the ${site.name} at ${site.institution.name}, le
   </div>
 </BaseLayout>
 <style>
+  .former-list { list-style: none; padding: 0; display: grid; gap: 0; max-width: 52rem; }
+  .former-list li { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr; gap: 0.15rem var(--sp-5); padding-block: var(--sp-4); border-top: 1px solid var(--c-line); }
+  .f-name { font-family: var(--font-serif); font-size: 1.15rem; text-decoration: none; grid-row: span 2; }
+  .f-name:hover { text-decoration: underline; text-decoration-color: var(--c-line-strong); }
+  .f-role { color: var(--c-text); font-size: var(--fs-sm); }
+  .f-years { color: var(--c-faint); font-size: var(--fs-xs); }
+  .f-now { color: var(--c-muted); font-size: var(--fs-sm); }
+  @media (max-width: 40rem) { .former-list li { grid-template-columns: 1fr; } .f-name { grid-row: auto; } }
   .page-head { display: grid; gap: var(--sp-4); padding-block: var(--sp-8) var(--sp-6); }
   .groups { display: grid; gap: var(--sp-8); padding-bottom: var(--sp-8); }
   .groups h2.eyebrow { font-size: var(--fs-xs); margin-bottom: var(--sp-5); display: block; }

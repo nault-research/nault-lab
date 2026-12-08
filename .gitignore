@@ -52,3 +52,13 @@ $RECYCLE.BIN/
 ~$*
 *.tmp
 .~lock.*
+
+# --- Internal / embargoed material: never commit ---
+# Keep annual-review sheets, embargoed data lists and private notes in a
+# `private/` folder (or anywhere outside this repository).
+private/
+internal/
+*.xlsx
+*.xlsm
+*.xls
+*.ods
