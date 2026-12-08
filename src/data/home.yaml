@@ -1,23 +1,12 @@
 # Homepage copy. Edit text here — no template changes needed.
-# Empty strings are simply not shown. Fill in with investigator-approved wording.
+# The homepage is a single screen: headline, tagline (from site.yaml),
+# introduction and the latest-news banner (from src/content/news/).
 
 hero:
   title: "Reimagining Liver Disease Research"
-  # One or two sentences introducing the lab's mission.
+  # One or two sentences introducing the lab's mission. If left empty,
+  # the site description from src/data/site.yaml is shown instead.
   intro: ""
-
-values:
-  - title: "Design for Discovery"
-    text: ""
-  - title: "Collaborative Curiosity"
-    text: ""
-  - title: "FAIR Science"
-    text: ""
-
-data:
-  # Short paragraph on the lab's commitment to accessible data and reproducible methods.
-  text: ""
-
-people:
-  # Short paragraph on the team and prospective research opportunities.
-  text: ""
+  # Background image, e.g. "/images/home/hero-if.webp" (file in public/images/).
+  # Leave empty to show the labelled placeholder.
+  image: ""

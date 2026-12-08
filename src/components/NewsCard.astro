@@ -1,0 +1,40 @@
+---
+import SciImage from './SciImage.astro';
+import ReviewNote from './ReviewNote.astro';
+import { url } from '../lib/site';
+import type { NewsItem } from '../lib/content';
+interface Props { item: NewsItem; channel?: string; headingLevel?: 'h2' | 'h3' }
+const { item, channel = 'var(--c-cyan)', headingLevel = 'h2' } = Astro.props;
+const d = item.data;
+const H = headingLevel;
+const iso = d.date.toISOString().slice(0, 10);
+const fmt = d.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<article class="nc" style={`--ch: ${channel}`}>
+  {d.image && <SciImage {...d.image} ratio="16/9" decorative />}
+  <div class="nc-body">
+    <time class="nc-date" datetime={iso}>{fmt}</time>
+    <H class="nc-title"><a href={url(`/news/${item.id}/`)}>{d.title}</a></H>
+    <p class="nc-desc">{d.description}</p>
+    <ReviewNote status={d.review} />
+  </div>
+</article>
+<style>
+  .nc {
+    position: relative; display: grid; align-content: start;
+    background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius);
+    border-top: 2px solid var(--ch); overflow: hidden;
+    transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+  }
+  .nc:hover { background: var(--c-surface-2); border-color: var(--c-line-strong); border-top-color: var(--ch); }
+  .nc :global(.placeholder), .nc :global(img) { border-radius: 0; border: 0; }
+  .nc-body { display: grid; gap: var(--sp-2); padding: var(--sp-5); justify-items: start; }
+  .nc-date { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.06em; color: var(--c-faint); }
+  .nc-title { font-family: var(--font-serif); font-weight: 400; font-size: 1.3rem; line-height: 1.25; }
+  .nc-title a { text-decoration: none; }
+  /* Whole card clickable through the title link (one link per card for screen readers). */
+  .nc-title a::after { content: ''; position: absolute; inset: 0; }
+  .nc:focus-within { outline: 2px solid var(--c-focus); outline-offset: 3px; }
+  .nc-title a:focus-visible { outline: none; }
+  .nc-desc { font-size: var(--fs-sm); color: var(--c-muted); }
+</style>

@@ -11,7 +11,7 @@ import ReviewNote from '../../../components/ReviewNote.astro';
 import SciImage from '../../../components/SciImage.astro';
 import ResourceCard from '../../../components/ResourceCard.astro';
 import { url, isProduction } from '../../../lib/site';
-import { getPublications, getThemes, getResources, getPeople, showSummary, typeLabels, type Publication } from '../../../lib/content';
+import { getPublications, getThemes, getResources, getPeople, showSummary, typeLabels, pubKeywords, type Publication } from '../../../lib/content';
 import { authorName, citation } from '../../../lib/citations';
 import { breadcrumbNode, publicationNode } from '../../../lib/jsonld';
 
@@ -30,6 +30,7 @@ const memberIds = Object.fromEntries(people.map((p) => [p.data.name, p.id]));
 const preprint = d.preprint ? pubs.find((p) => p.id === d.preprint) : undefined;
 const published = d.publishedVersion ? pubs.find((p) => p.id === d.publishedVersion) : undefined;
 const pubTitles = Object.fromEntries(pubs.map((p) => [p.id, p.data.title.replace(/\.$/, '')]));
+const keywords = pubKeywords(pub);
 const summaryVisible = showSummary(pub, isProduction);
 const title = d.title.replace(/\.$/, '');
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Publications', path: '/publications/' }, { name: String(d.year), path: `/publications/${pub.id}/` }];
@@ -47,10 +48,11 @@ const meta = [
   ...(d.pages?.includes('-') ? [{ name: 'citation_lastpage', content: d.pages.split('-')[1] }] : []),
   ...(d.doi ? [{ name: 'citation_doi', content: d.doi }] : []),
   ...(d.pmid ? [{ name: 'citation_pmid', content: d.pmid }] : []),
+  ...(keywords.length ? [{ name: 'citation_keywords', content: keywords.join('; ') }] : []),
   ...(d.fullTextUrl ? [{ name: 'citation_fulltext_html_url', content: d.fullTextUrl }] : []),
 ];
 ---
-<BaseLayout title={title} {description} ogType="article" {meta} jsonld={[breadcrumbNode(crumbs), publicationNode(pub, memberIds)]}>
+<BaseLayout title={title} {description} ogType="article" {meta} jsonld={[breadcrumbNode(crumbs), publicationNode(pub, memberIds, keywords)]}>
   <article class="container p-wrap">
     <header class="p-head">
       <Breadcrumbs items={crumbs} />
@@ -96,6 +98,7 @@ const meta = [
           {d.pmid && <><dt>PMID</dt><dd><a href={`https://pubmed.ncbi.nlm.nih.gov/${d.pmid}/`} rel="noopener">{d.pmid}</a></dd></>}
           {d.pmcid && <><dt>PMCID</dt><dd><a href={`https://pmc.ncbi.nlm.nih.gov/articles/${d.pmcid}/`} rel="noopener">{d.pmcid}</a></dd></>}
           {pubThemes.length > 0 && <><dt>Themes</dt><dd>{pubThemes.map((t, i) => <>{i > 0 && ', '}<a href={url(`/research/${t.id}/`)}>{t.data.shortTitle}</a></>)}</dd></>}
+          {keywords.length > 0 && <><dt>Keywords</dt><dd><ul class="tags kw">{keywords.map((k) => <li class="tag">{k}</li>)}</ul></dd></>}
           {d.chemicals.length > 0 && <><dt>Chemicals</dt><dd>{d.chemicals.join(', ')}</dd></>}
           {d.genes.length > 0 && <><dt>Genes / pathways</dt><dd>{d.genes.join(', ')}</dd></>}
           {d.models.length > 0 && <><dt>Models</dt><dd>{d.models.join(', ')}</dd></>}

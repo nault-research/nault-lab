@@ -1,24 +1,149 @@
 ---
+/**
+ * Flip card for a person.
+ *   Front: photo, name, role.
+ *   Back:  expertise, profile/social links, link to the full profile.
+ *
+ * Both faces are always in the HTML (crawlers and screen readers get
+ * everything). Without JavaScript the faces simply stack. With JavaScript the
+ * card flips on click/Enter/Space; the hidden face is made `inert` so keyboard
+ * focus never lands on links you can't see. Reduced-motion users get a
+ * crossfade instead of a rotation.
+ */
 import SciImage from './SciImage.astro';
 import ReviewNote from './ReviewNote.astro';
-import { url } from '../lib/site';
+import { site, url, verifiedProfiles } from '../lib/site';
 import type { Person } from '../lib/content';
 interface Props { person: Person; headingLevel?: 'h2' | 'h3' }
 const { person, headingLevel = 'h3' } = Astro.props;
 const d = person.data;
 const H = headingLevel;
+const fullName = `${d.name}${d.honorificSuffix ? `, ${d.honorificSuffix}` : ''}`;
+const profileUrl = url(`/people/${person.id}/`);
+const isPI = person.id === site.pi.id;
+const links = [
+  ...(d.orcid ? [{ label: 'ORCID', url: d.orcid }] : []),
+  ...(d.email ? [{ label: d.email, url: `mailto:${d.email}` }] : []),
+  ...d.links,
+  ...(isPI ? verifiedProfiles() : []),
+];
+const tags = [...d.expertise, ...d.interests].slice(0, 6);
+const backId = `pc-back-${person.id}`;
 ---
-<article class="p-card">
-  <SciImage {...d.image} ratio="4/5" />
-  <div>
-    <H class="p-name"><a href={url(`/people/${person.id}/`)}>{d.name}{d.honorificSuffix && `, ${d.honorificSuffix}`}</a></H>
-    <p class="muted">{d.position}</p>
-    <ReviewNote status={d.review} />
+<article class="pc" data-person-card>
+  <div class="pc-inner">
+    <div class="pc-face pc-front">
+      <SciImage {...d.image} ratio="4/5" />
+      <div class="pc-caption">
+        <H class="pc-name"><a href={profileUrl}>{fullName}</a></H>
+        <p class="pc-role">{d.position}</p>
+        <ReviewNote status={d.review} />
+      </div>
+      <button class="pc-flip" type="button" aria-expanded="false" aria-controls={backId} hidden>
+        <span class="visually-hidden">Show profile links for {d.name}</span>
+        <span class="pc-flip-hint" aria-hidden="true">Profile ↻</span>
+      </button>
+    </div>
+
+    <div class="pc-face pc-back" id={backId}>
+      <p class="pc-back-name">{fullName}</p>
+      <p class="pc-role">{d.position}</p>
+      {tags.length > 0 && (
+        <ul class="tags" aria-label={`Expertise of ${d.name}`}>{tags.map((t) => <li class="tag">{t}</li>)}</ul>
+      )}
+      {links.length > 0 && (
+        <ul class="pc-links" aria-label={`Profiles for ${d.name}`}>
+          {links.map((l) => <li><a href={l.url} rel="noopener">{l.label}</a></li>)}
+        </ul>
+      )}
+      <a class="arrow-link pc-full" href={profileUrl}>Full profile</a>
+      <button class="pc-flip pc-flip-back" type="button" aria-expanded="true" aria-controls={backId} hidden>
+        <span aria-hidden="true">↺</span> <span>Back</span>
+        <span class="visually-hidden"> to photo of {d.name}</span>
+      </button>
+    </div>
   </div>
 </article>
+
+<script>
+  // Progressive enhancement: turn stacked faces into a flip card.
+  for (const card of document.querySelectorAll<HTMLElement>('[data-person-card]')) {
+    const front = card.querySelector<HTMLElement>('.pc-front')!;
+    const back = card.querySelector<HTMLElement>('.pc-back')!;
+    const toBack = front.querySelector<HTMLButtonElement>('.pc-flip')!;
+    const toFront = back.querySelector<HTMLButtonElement>('.pc-flip-back')!;
+    card.classList.add('is-enhanced');
+    toBack.hidden = false;
+    toFront.hidden = false;
+    back.inert = true;
+
+    const set = (flipped: boolean, moveFocus: boolean) => {
+      card.classList.toggle('is-flipped', flipped);
+      front.inert = flipped;
+      back.inert = !flipped;
+      toBack.setAttribute('aria-expanded', String(flipped));
+      if (moveFocus) (flipped ? toFront : toBack).focus({ preventScroll: true });
+    };
+    // Always move focus with the flip, so it never stays on a face that just became inert.
+    toBack.addEventListener('click', (e) => { e.preventDefault(); set(true, true); });
+    toFront.addEventListener('click', (e) => { e.preventDefault(); set(false, true); });
+    card.addEventListener('keydown', (e) => { if (e.key === 'Escape' && card.classList.contains('is-flipped')) set(false, true); });
+  }
+</script>
+
 <style>
-  .p-card { display: grid; gap: var(--sp-4); align-content: start; }
-  .p-name { font-family: var(--font-serif); font-weight: 400; font-size: 1.4rem; }
-  .p-name a { text-decoration: none; }
-  p.muted { font-size: var(--fs-sm); margin-block: 0.2rem 0.6rem; }
+  .pc { position: relative; }
+  .pc-face { display: grid; gap: var(--sp-3); align-content: start; }
+  .pc-caption { display: grid; gap: 0.2rem; justify-items: start; }
+  .pc-name { font-family: var(--font-serif); font-weight: 400; font-size: 1.4rem; line-height: 1.2; }
+  .pc-name a { text-decoration: none; }
+  .pc-role { font-size: var(--fs-sm); color: var(--c-muted); }
+  .pc-back { margin-top: var(--sp-4); padding: var(--sp-5); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); }
+  .pc-back-name { font-family: var(--font-serif); font-size: 1.25rem; }
+  .pc-links { list-style: none; padding: 0; display: grid; gap: 0.35rem; font-size: var(--fs-sm); margin-top: var(--sp-2); }
+  .pc-links a { color: var(--c-muted); word-break: break-word; }
+  .pc-links a:hover { color: var(--c-text); }
+  .pc-full { margin-top: var(--sp-2); }
+
+  /* ---- Enhanced (JavaScript) flip mode ---- */
+  .pc.is-enhanced { perspective: 1400px; }
+  .pc.is-enhanced .pc-inner { display: grid; transition: transform 0.6s var(--ease); transform-style: preserve-3d; }
+  .pc.is-enhanced .pc-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .pc.is-enhanced .pc-back {
+    margin-top: 0; transform: rotateY(180deg);
+    border-top: 2px solid var(--c-cyan);
+    align-content: start;
+  }
+  .pc.is-enhanced.is-flipped .pc-inner { transform: rotateY(180deg); }
+
+  /* Whole front is the flip target; the name link stays clickable above it. */
+  .pc.is-enhanced .pc-front { cursor: pointer; }
+  .pc-flip[hidden] { display: none; }
+  .pc-front .pc-flip { position: absolute; inset: 0; z-index: 1; background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: var(--radius); }
+  .pc-front .pc-name a { position: relative; z-index: 2; }
+  .pc-flip-hint {
+    position: absolute; top: 0.7rem; right: 0.7rem;
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.25rem 0.5rem; border: 1px solid var(--c-line-strong); border-radius: 2px;
+    background: rgb(10 15 14 / 0.75); color: var(--c-muted);
+    opacity: 0; transition: opacity 0.2s var(--ease);
+  }
+  .pc-front:hover .pc-flip-hint, .pc-flip:focus-visible .pc-flip-hint { opacity: 1; }
+  .pc-flip:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4px; }
+  .pc-flip-back {
+    justify-self: start; margin-top: var(--sp-3);
+    background: transparent; border: 1px solid var(--c-line-strong); border-radius: var(--radius);
+    padding: 0.35rem 0.7rem; font-size: var(--fs-xs); font-family: var(--font-mono); letter-spacing: 0.06em; cursor: pointer; color: var(--c-muted);
+  }
+  .pc-flip-back:hover { color: var(--c-text); border-color: var(--c-text); }
+
+  @media (hover: none) { .pc-flip-hint { opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pc.is-enhanced .pc-inner, .pc.is-enhanced.is-flipped .pc-inner { transform: none; transition: none; }
+    .pc.is-enhanced .pc-back { transform: none; opacity: 0; transition: opacity 0.2s; }
+    .pc.is-enhanced .pc-front { transition: opacity 0.2s; }
+    .pc.is-enhanced.is-flipped .pc-back { opacity: 1; }
+    .pc.is-enhanced.is-flipped .pc-front { opacity: 0; }
+  }
 </style>

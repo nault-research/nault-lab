@@ -89,6 +89,9 @@ const publications = defineCollection({
     // --- Classification ---
     themes: idList,
     featured: z.boolean().default(false),
+    // Free-text keywords. Also settable in bulk via src/data/publication-keywords.tsv;
+    // both sources are merged.
+    keywords: z.array(z.string()).default([]),
 
     // --- Optional scientific annotation (gated by summaryReview) ---
     summary: z.string().optional(),

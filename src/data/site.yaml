@@ -12,9 +12,9 @@ origin: "https://www.rancenault.com"
 
 name: "Nault Lab"
 legalName: "Nault Laboratory, Department of Pharmacology and Toxicology, Michigan State University"
-tagline: "Environmental Toxicology · Spatial Biology · Precision Health"
+tagline: "Environmental Toxicology · Spatial Biology · Liver Zonation · Fatty Liver Disease · Toxicogenomics"
 description: >-
-  The Nault Lab at Michigan State University, led by Dr. Rance Nault, studies how
+  The Nault Lab at Michigan State University studies how
   environmental exposures and genetic diversity shape cellular and spatial
   heterogeneity in the liver and contribute to cardiometabolic disease, using
   single-cell and spatial omics, toxicology and computational methods.
@@ -53,14 +53,11 @@ profiles:
   institutional:
     label: "MSU Pharmacology & Toxicology profile"
     url: "https://phmtox.msu.edu/people/naultran"
-  institutionalSecondary:
-    label: "MSU College of Agriculture & Natural Resources profile"
-    url: "https://www.canr.msu.edu/people/rance-nault"
   iit:
     label: "MSU Institute for Integrative Toxicology directory"
     url: "https://iit.msu.edu/directory/nault_rance.html"
-  orcid: null            # e.g. "https://orcid.org/0000-0000-0000-0000" — NOT YET VERIFIED
-  googleScholar: null    # NOT YET VERIFIED
+  orcid: "https://orcid.org/0000-0002-6822-4962" 
+  googleScholar: "https://scholar.google.com/citations?hl=en&user=WofVh40AAAAJ"
   github: null           # NOT YET VERIFIED (lab or personal organisation)
   pubmed:
     label: "PubMed author search"

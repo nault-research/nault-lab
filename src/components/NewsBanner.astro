@@ -1,0 +1,77 @@
+---
+/**
+ * Latest-news banner for the bottom of the homepage.
+ * Styled as a channel strip: each item gets a coloured channel marker.
+ * Plain links, no animation — fully readable without JavaScript.
+ */
+import { url, isProduction } from '../lib/site';
+import type { NewsItem } from '../lib/content';
+interface Props { items: NewsItem[] }
+const { items } = Astro.props;
+const channels = ['var(--c-cyan)', 'var(--c-magenta)', 'var(--c-amber)'];
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+{(items.length > 0 || !isProduction) && (
+  <aside class="news-banner" aria-labelledby="nb-title">
+    <div class="container nb-inner">
+      <h2 id="nb-title" class="nb-label">
+        <span class="nb-signal" aria-hidden="true"><i></i><i></i><i></i></span>
+        Latest news
+      </h2>
+      {items.length > 0 ? (
+        <ul class="nb-list">
+          {items.map((n, i) => (
+            <li style={`--ch: ${channels[i % channels.length]}`}>
+              <time datetime={n.data.date.toISOString().slice(0, 10)}>{fmt(n.data.date)}</time>
+              <a href={url(`/news/${n.id}/`)}>{n.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="nb-empty">News posts will appear here. Add one in <code>src/content/news/</code>.</p>
+      )}
+      <a class="nb-all" href={url('/news/')}>All news <span aria-hidden="true">→</span></a>
+    </div>
+  </aside>
+)}
+
+<style>
+  .news-banner {
+    position: relative;
+    border-top: 1px solid var(--c-line-strong);
+    background: rgb(15 22 20 / 0.92);
+  }
+  /* Thin three-channel rule along the top edge. */
+  .news-banner::before {
+    content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+    background: linear-gradient(90deg, var(--c-cyan) 0 33.3%, var(--c-violet) 33.3% 66.6%, var(--c-amber) 66.6%);
+    opacity: 0.7;
+  }
+  .nb-inner {
+    display: grid; align-items: center; gap: var(--sp-4) var(--sp-6);
+    grid-template-columns: auto 1fr auto;
+    padding-block: var(--sp-5);
+  }
+  .nb-label {
+    display: inline-flex; align-items: center; gap: 0.7rem;
+    font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 400;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-faint);
+  }
+  .nb-signal { display: inline-grid; grid-template-columns: repeat(3, 4px); gap: 2px; align-items: end; }
+  .nb-signal i { width: 4px; border-radius: 1px; }
+  .nb-signal i:nth-child(1) { height: 8px; background: var(--c-cyan); }
+  .nb-signal i:nth-child(2) { height: 12px; background: var(--c-violet); }
+  .nb-signal i:nth-child(3) { height: 16px; background: var(--c-amber); }
+  .nb-list { list-style: none; padding: 0; display: grid; gap: var(--sp-3) var(--sp-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .nb-list li { display: grid; gap: 0.15rem; padding-left: var(--sp-3); border-left: 2px solid var(--ch); }
+  .nb-list time { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.06em; color: var(--c-faint); }
+  .nb-list a { text-decoration: none; font-size: var(--fs-sm); line-height: 1.4; }
+  .nb-list a:hover { text-decoration: underline; text-decoration-color: var(--c-line-strong); }
+  .nb-empty { font-size: var(--fs-sm); color: var(--c-faint); }
+  .nb-empty code { font-family: var(--font-mono); }
+  .nb-all { font-size: var(--fs-sm); text-decoration: none; white-space: nowrap; color: var(--c-muted); }
+  .nb-all:hover { color: var(--c-text); }
+  @media (max-width: 54rem) {
+    .nb-inner { grid-template-columns: 1fr; }
+  }
+</style>

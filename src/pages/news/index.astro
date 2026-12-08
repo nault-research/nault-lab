@@ -1,38 +1,76 @@
 ---
+/**
+ * News as cards. The four most recent are always shown; older items sit in a
+ * native <details> disclosure ("Show more"), so every item is in the HTML and
+ * the expander works without JavaScript.
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import ReviewNote from '../../components/ReviewNote.astro';
-import { site, url } from '../../lib/site';
+import NewsCard from '../../components/NewsCard.astro';
+import { site, canonical } from '../../lib/site';
 import { getNews } from '../../lib/content';
-import { breadcrumbNode } from '../../lib/jsonld';
+import { breadcrumbNode, ids } from '../../lib/jsonld';
 
+const VISIBLE = 4;
 const items = await getNews();
+const recent = items.slice(0, VISIBLE);
+const older = items.slice(VISIBLE);
+const channels = ['var(--c-cyan)', 'var(--c-magenta)', 'var(--c-amber)', 'var(--c-violet)', 'var(--c-teal)'];
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'News', path: '/news/' }];
-const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const listLd = {
+  '@type': 'ItemList',
+  name: `News from the ${site.name}`,
+  url: canonical('/news/'),
+  itemListElement: items.map((n, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: { '@type': 'NewsArticle', headline: n.data.title.slice(0, 110), datePublished: n.data.date.toISOString().slice(0, 10), url: canonical(`/news/${n.id}/`), publisher: { '@id': ids.lab } },
+  })),
+};
 ---
-<BaseLayout title="News" description={`News and announcements from the ${site.name} at ${site.institution.name}.`} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs)]}>
+<BaseLayout title="News" description={`News and announcements from the ${site.name} at ${site.institution.name}.`} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs), listLd]}>
   <div class="container page-head">
     <Breadcrumbs items={crumbs} />
     <h1>News</h1>
   </div>
-  <div class="container">
+  <div class="container news-wrap">
     {items.length === 0 && <p class="faint">No news items yet. Add them in <code>src/content/news/</code> (template: <code>docs/templates/news.md</code>).</p>}
-    <ul class="news">
-      {items.map((n) => (
-        <li>
-          <time class="mono faint" datetime={n.data.date.toISOString().slice(0, 10)}>{fmt(n.data.date)}</time>
-          <h2><a href={url(`/news/${n.id}/`)}>{n.data.title}</a></h2>
-          <p class="muted">{n.data.description}</p>
-          <ReviewNote status={n.data.review} />
-        </li>
-      ))}
-    </ul>
+
+    {recent.length > 0 && (
+      <div class="news-grid">
+        {recent.map((n, i) => <NewsCard item={n} channel={channels[i % channels.length]} />)}
+      </div>
+    )}
+
+    {older.length > 0 && (
+      <details class="more">
+        <summary>
+          <span class="more-open">Show {older.length} more</span>
+          <span class="more-close">Show fewer</span>
+        </summary>
+        <div class="news-grid">
+          {older.map((n, i) => <NewsCard item={n} channel={channels[(i + VISIBLE) % channels.length]} />)}
+        </div>
+      </details>
+    )}
   </div>
 </BaseLayout>
 <style>
   .page-head { display: grid; gap: var(--sp-4); padding-block: var(--sp-8) var(--sp-6); }
-  .news { list-style: none; padding: 0 0 var(--sp-8); }
-  .news li { display: grid; gap: var(--sp-2); padding-block: var(--sp-5); border-top: 1px solid var(--c-line); justify-items: start; }
-  .news h2 { font-size: var(--fs-md); }
-  .news a { text-decoration: none; }
+  .news-wrap { display: grid; gap: var(--sp-6); padding-bottom: var(--sp-8); }
+  .news-grid { display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  .more { display: grid; gap: var(--sp-5); }
+  .more summary {
+    list-style: none; cursor: pointer; justify-self: start; width: max-content;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.6rem 1rem; border: 1px solid var(--c-line-strong); border-radius: var(--radius);
+    font-size: var(--fs-sm); color: var(--c-muted);
+  }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary::after { content: '↓'; transition: transform 0.2s var(--ease); }
+  .more[open] summary::after { transform: rotate(180deg); }
+  .more summary:hover { color: var(--c-text); border-color: var(--c-text); }
+  .more-close, .more[open] .more-open { display: none; }
+  .more[open] .more-close { display: inline; }
+  .more[open] > .news-grid { margin-top: var(--sp-5); }
 </style>

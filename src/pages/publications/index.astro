@@ -7,13 +7,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import PublicationItem from '../../components/PublicationItem.astro';
 import { site, url } from '../../lib/site';
-import { getPublications, getThemes, typeLabels } from '../../lib/content';
+import { getPublications, getThemes, typeLabels, allKeywords, keywordKey } from '../../lib/content';
 import { breadcrumbNode } from '../../lib/jsonld';
 
 const [pubs, themes] = await Promise.all([getPublications(), getThemes()]);
 const themeNames = Object.fromEntries(themes.map((t) => [t.id, t.data.shortTitle]));
 const years = [...new Set(pubs.map((p) => p.data.year))].sort((a, b) => b - a);
 const types = [...new Set(pubs.map((p) => p.data.type))];
+const keywords = allKeywords(pubs);
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Publications', path: '/publications/' }];
 const description = `Peer-reviewed publications and preprints from the ${site.name} (${site.pi.name}, ${site.institution.name}) on liver toxicology, single-cell and spatial omics, and computational toxicology.`;
 ---
@@ -35,6 +36,11 @@ const description = `Peer-reviewed publications and preprints from the ${site.na
       <label>Theme
         <select name="theme"><option value="">All themes</option>{themes.map((t) => <option value={t.id}>{t.data.shortTitle}</option>)}</select>
       </label>
+      {keywords.length > 0 && (
+        <label>Keyword
+          <select name="keyword"><option value="">All keywords</option>{keywords.map((k) => <option value={keywordKey(k)}>{k}</option>)}</select>
+        </label>
+      )}
       <label>Type
         <select name="type"><option value="">All types</option>{types.map((t) => <option value={t}>{typeLabels[t]}</option>)}</select>
       </label>
@@ -60,13 +66,14 @@ const description = `Peer-reviewed publications and preprints from the ${site.na
     form.hidden = false;
     const apply = () => {
       const f = new FormData(form);
-      const year = f.get('year'), theme = f.get('theme'), type = f.get('type'), featured = f.get('featured');
+      const year = f.get('year'), theme = f.get('theme'), type = f.get('type'), featured = f.get('featured'), keyword = f.get('keyword');
       let shown = 0;
       for (const li of items) {
         const ok =
           (!year || li.dataset.year === year) &&
           (!theme || (li.dataset.themes ?? '').split(' ').includes(String(theme))) &&
           (!type || li.dataset.type === type) &&
+          (!keyword || (li.dataset.keywords ?? '').split(' ').includes(String(keyword))) &&
           (!featured || li.dataset.featured === 'true');
         li.hidden = !ok;
         if (ok) shown++;

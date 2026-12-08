@@ -16,6 +16,7 @@ doi: "10.xxxx/xxxxx"   # no https://doi.org/ prefix
 pmid: ""
 pmcid: ""
 themes: []             # research theme ids
+keywords: []           # e.g. [PFOS, hepatic zonation] — or use src/data/publication-keywords.tsv
 featured: false
 # Optional annotation — written/approved by the investigator
 summary: ""

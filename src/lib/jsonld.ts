@@ -99,7 +99,7 @@ export function personNode(p: Person): Node {
   return node;
 }
 
-export function publicationNode(pub: Publication, labMemberIds: Record<string, string> = {}): Node {
+export function publicationNode(pub: Publication, labMemberIds: Record<string, string> = {}, keywords: string[] = []): Node {
   const d = pub.data;
   const identifiers: Node[] = [];
   if (d.doi) identifiers.push({ '@type': 'PropertyValue', propertyID: 'DOI', value: d.doi });
@@ -132,6 +132,7 @@ export function publicationNode(pub: Publication, labMemberIds: Record<string, s
   if (identifiers.length) node.identifier = identifiers;
   if (d.pages) node.pagination = d.pages;
   if (d.status === 'preprint') node.creativeWorkStatus = 'Preprint';
+  if (keywords.length) node.keywords = keywords;
   return node;
 }
 

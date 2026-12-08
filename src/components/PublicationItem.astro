@@ -2,7 +2,7 @@
 /** One entry in the publication list. data-* attributes drive the optional filter script. */
 import { url } from '../lib/site';
 import { authorList } from '../lib/citations';
-import { typeLabels, type Publication } from '../lib/content';
+import { typeLabels, pubKeywords, keywordKey, type Publication } from '../lib/content';
 interface Props { pub: Publication; themeNames?: Record<string, string>; headingLevel?: 'h2' | 'h3' }
 const { pub, themeNames = {}, headingLevel = 'h3' } = Astro.props;
 const d = pub.data;
@@ -14,6 +14,7 @@ const H = headingLevel;
   data-themes={d.themes.join(' ')}
   data-type={d.type}
   data-featured={String(d.featured)}
+  data-keywords={pubKeywords(pub).map(keywordKey).join(' ')}
 >
   <p class="pub-meta mono"><span class="yr">{d.year}</span> · {typeLabels[d.type]}{d.status !== 'published' && <> · <strong>{d.status === 'preprint' ? 'Preprint (not peer reviewed)' : 'In press'}</strong></>}</p>
   <H class="pub-title"><a href={url(`/publications/${pub.id}/`)}>{d.title.replace(/\.$/, '')}</a></H>

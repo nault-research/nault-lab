@@ -77,6 +77,22 @@ for (const key of ['doi', 'pmid', 'pmcid']) {
   }
 }
 
+// Keyword TSV: ids must exist, no duplicate rows, exactly two tab-separated columns
+const kwPath = join(root, 'src', 'data', 'publication-keywords.tsv');
+if (existsSync(kwPath)) {
+  const seenKw = new Set();
+  readFileSync(kwPath, 'utf8').split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim() || line.startsWith('#') || /^id\t/i.test(line)) return;
+    const cols = line.split('\t');
+    const where = `data/publication-keywords.tsv line ${i + 1}`;
+    if (cols.length !== 2) { errors.push(`${where}: expected "id<TAB>keyword; keyword" (found ${cols.length} column(s) — check for spaces instead of a tab)`); return; }
+    const id = cols[0].trim();
+    if (!ids.publications.has(id)) errors.push(`${where}: no publication with id "${id}"`);
+    if (seenKw.has(id)) errors.push(`${where}: "${id}" listed twice`);
+    seenKw.add(id);
+  });
+}
+
 // Site config: PI record should exist
 const site = parse(readFileSync(join(root, 'src', 'data', 'site.yaml'), 'utf8'));
 if (!ids.people.has(site.pi.id)) warnings.push(`site.yaml pi.id "${site.pi.id}" has no record in src/content/people/`);

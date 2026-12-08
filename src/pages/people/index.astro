@@ -4,16 +4,27 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import PersonCard from '../../components/PersonCard.astro';
 import { site } from '../../lib/site';
 import { getPeople, roleLabels, type Person } from '../../lib/content';
-import { breadcrumbNode } from '../../lib/jsonld';
+import { breadcrumbNode, personNode, ids } from '../../lib/jsonld';
+import { canonical } from '../../lib/site';
 
 const people = await getPeople();
 const groups = (Object.keys(roleLabels) as Person['data']['role'][])
   .map((role) => ({ role, label: roleLabels[role], members: people.filter((p) => (role === 'alumni' ? !p.data.current || p.data.role === 'alumni' : p.data.current && p.data.role === role)) }))
   .filter((g) => g.members.length > 0);
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'People', path: '/people/' }];
+// Every visible card is also described in structured data, linked to its profile page.
+const peopleLd = [
+  ...people.map(personNode),
+  {
+    '@type': 'ItemList',
+    name: `Members of the ${site.name}`,
+    url: canonical('/people/'),
+    itemListElement: people.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@id': ids.person(p.id) } })),
+  },
+];
 const description = `Members of the ${site.name} at ${site.institution.name}, led by ${site.pi.name}, ${site.pi.honorificSuffix}.`;
 ---
-<BaseLayout title="People" {description} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs)]}>
+<BaseLayout title="People" {description} pageType="CollectionPage" jsonld={[breadcrumbNode(crumbs), ...peopleLd]}>
   <div class="container page-head">
     <Breadcrumbs items={crumbs} />
     <h1>People</h1>

@@ -3,6 +3,7 @@
  * so ordering, review gating and cross-references live in one place.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
+import keywordsTsv from '../data/publication-keywords.tsv?raw';
 
 export type Publication = CollectionEntry<'publications'>;
 export type Theme = CollectionEntry<'research'>;
@@ -84,3 +85,39 @@ export const resourceTypeLabels: Record<Resource['data']['type'], string> = {
 export function showSummary(p: Publication, production: boolean): boolean {
   return production ? p.data.summaryReview === 'approved' : true;
 }
+
+/**
+ * Keywords from src/data/publication-keywords.tsv:
+ *   id<TAB>keywords   with keywords separated by semicolons.
+ * Lines starting with # and the header row are ignored.
+ */
+const tsvKeywords: Map<string, string[]> = new Map(
+  keywordsTsv
+    .split(/\r?\n/)
+    .filter((l) => l.trim() && !l.startsWith('#') && !/^id\t/i.test(l))
+    .map((l) => {
+      const [id, kw = ''] = l.split('\t');
+      return [id.trim(), kw.split(';').map((k) => k.trim()).filter(Boolean)] as [string, string[]];
+    }),
+);
+
+/** All keywords for a publication: front matter first, then the TSV; de-duplicated, case-insensitive. */
+export function pubKeywords(p: Publication): string[] {
+  const seen = new Set<string>();
+  return [...p.data.keywords, ...(tsvKeywords.get(p.id) ?? [])].filter((k) => {
+    const key = k.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** Every keyword in use, sorted alphabetically (for the filter dropdown). */
+export function allKeywords(pubs: Publication[]): string[] {
+  const map = new Map<string, string>();
+  for (const p of pubs) for (const k of pubKeywords(p)) if (!map.has(k.toLowerCase())) map.set(k.toLowerCase(), k);
+  return [...map.values()].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+}
+
+/** Stable value for filter matching. */
+export const keywordKey = (k: string) => k.toLowerCase().replace(/\s+/g, '-');

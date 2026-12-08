@@ -6,7 +6,7 @@
  */
 import { canonical, isProduction } from './site';
 import { authorName } from './citations';
-import { showSummary, type Publication, type Theme, type Resource } from './content';
+import { showSummary, pubKeywords, type Publication, type Theme, type Resource } from './content';
 
 export const EXPORT_SCHEMA_VERSION = '1.0';
 
@@ -31,6 +31,7 @@ export function publicationRecord(p: Publication) {
     status: d.status,
     themes: d.themes,
     featured: d.featured,
+    keywords: pubKeywords(p),
     summary: summaryOk ? d.summary ?? null : null,
     findings: summaryOk ? d.findings : [],
     limitations: summaryOk ? d.limitations : [],

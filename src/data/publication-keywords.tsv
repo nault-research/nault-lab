@@ -1,0 +1,5 @@
+# Publication keywords — one row per publication.
+# Column 1: publication id (the file name in src/content/publications/, without .md)
+# Column 2: keywords separated by semicolons, e.g.  PFOS; hepatic zonation; single-nucleus RNA-seq
+# Separate the two columns with a TAB. Keywords here are merged with any `keywords:` in the record itself.
+id	keywords

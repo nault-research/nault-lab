@@ -16,11 +16,12 @@ Optional local preview: run `npm install` once, then `npm run dev`.
 | Task | What to do |
 | --- | --- |
 | **Add a publication** | `docs/templates/publication.md` → `src/content/publications/`. Only `title`, `authors`, `year`, `journal` and `type` are required. Set `featured: true` to show it on the homepage (the three newest featured ones appear). Link it to themes with `themes: [theme-id]`. |
+| **Add keywords to publications** | Either add `keywords: [PFOS, hepatic zonation]` to the record, or add a row to `src/data/publication-keywords.tsv`: the publication ID, a **tab**, then keywords separated by semicolons (e.g. `nault-2023-toxsci\tPFOS; hepatic zonation`). You can edit the TSV in Excel, but save it as tab-delimited text. Both sources are merged. Keywords appear on the publication page and in its metadata, and feed the keyword filter on the Publications page. |
 | **Add a team member** | `docs/templates/person.md` → `src/content/people/`. Put a photo in `public/images/people/` and set `image.src`. For alumni, set `current: false`. |
 | **Add or update a research theme** | `docs/templates/research-theme.md` → `src/content/research/`. The body text is Markdown. Publications, data and people link up automatically through IDs. |
 | **Add a dataset or software** | `docs/templates/resource.md` → `src/content/resources/`. Link to the repository (GEO, Zenodo, GitHub…); don't upload data here. |
-| **Post news** | `docs/templates/news.md` → `src/content/news/`. |
-| **Edit homepage text** | `src/data/home.yaml` |
+| **Post news** | `docs/templates/news.md` → `src/content/news/`. The three newest appear in the homepage banner. The News page shows the four newest as cards, with older posts under "Show more". |
+| **Edit homepage text or hero image** | `src/data/home.yaml`. The homepage is a single screen: headline, introduction and a banner with the three newest news posts. |
 | **Edit FAIR or collaborations text** | `src/data/pages/fair-science.md`, `src/data/pages/collaborations.md` |
 | **Change contact details or profiles** | `src/data/site.yaml` |
 
@@ -30,7 +31,7 @@ Optional local preview: run `npm install` once, then `npm run dev`.
 2. In the record, add `src: /images/research/zonation-map.webp` under `image:` or `hero:`. Make sure `alt` describes the image, and add `caption` and `credit` if needed.
 3. Keep the same `ratio`, so the layout doesn't shift.
 
-The homepage hero and section images are set in `src/pages/index.astro`. Add `src="/images/…"` to the relevant `<SciImage>`.
+The homepage background image is set with `hero.image` in `src/data/home.yaml`.
 
 ## Review status
 
