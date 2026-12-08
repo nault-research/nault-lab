@@ -1,6 +1,6 @@
 # Nault Lab website (work in progress)
 
-An Astro static website for the Nault Lab, Department of Pharmacology and Toxicology, Michigan State University. It will eventually replace the Squarespace site at https://www.rancenault.com. **Nothing here touches the live site, the domain or the DNS.**
+An Astro static website for the Nault Lab, Department of Pharmacology and Toxicology, Michigan State University. It will eventually replace the Squarespace site at https://www.rancenault.com. **Nothing here touches the live site, the domain or the  DNS.**
 
 ## How it's published
 
