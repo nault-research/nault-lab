@@ -9,4 +9,4 @@ hero:
   intro: ""
   # Background image, e.g. "/images/home/hero-if.webp" (file in public/images/).
   # Leave empty to show the labelled placeholder.
-  image: ""
+  image: "/images/liver-pfos-bodipy.webp"
