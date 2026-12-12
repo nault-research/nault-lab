@@ -10,11 +10,13 @@ import CollabCard from '../../components/CollabCard.astro';
 import { getCollaborations } from '../../lib/content';
 import { breadcrumbNode } from '../../lib/jsonld';
 import { canonical, url } from '../../lib/site';
+import { showFundingPage } from '../../lib/funding-page';
 import * as page from '../../data/pages/collaborations.md';
 
 const { title, description, review = 'draft' } = page.frontmatter as { title: string; description: string; review?: 'placeholder' | 'draft' | 'approved' };
 const { Content } = page;
 const collabs = await getCollaborations();
+const showFunding = await showFundingPage();
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Collaborations', path: '/collaborations/' }];
 // Each card is described as an organization/program with its own website (only what the card shows).
 const collabLd = collabs.map((c) => ({
@@ -38,7 +40,7 @@ const collabLd = collabs.map((c) => ({
     ) : (
       <p class="faint">No collaborations yet. Add them in <code>src/content/collaborations/</code>.</p>
     )}
-    <p class="muted funding-link">Our research funding and acknowledgements are listed on the <a href={url('/funding/')}>Funding</a> page.</p>
+    {showFunding && <p class="muted funding-link">Our research funding and acknowledgements are listed on the <a href={url('/funding/')}>Funding</a> page.</p>}
   </div>
 </BaseLayout>
 <style>

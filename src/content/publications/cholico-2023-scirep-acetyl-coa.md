@@ -13,7 +13,7 @@ pages: "4138"
 doi: "10.1038/s41598-023-31087-9"
 pmid: "36914879"
 pmcid: "PMC10011583"
-themes: []
+themes: [gene-environment-susceptibility]
 keywords: [] 
 featured: false
 summaryReview: approved

@@ -13,7 +13,7 @@ pages: "809"
 doi: "10.1186/s12864-024-10730-3"
 pmid: "39198768"
 pmcid: "PMC11351262"
-themes: []
+themes: [spatial-liver-toxicology, gene-environment-susceptibility]
 keywords: ["2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD)", "Aryl hydrocarbon receptor (AHR)", "Liver", "Single-nuclei RNA-sequencing (snRNAseq)", "Toxicogenomics"] 
 featured: false
 summaryReview: approved

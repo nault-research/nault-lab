@@ -27,9 +27,17 @@ export interface SiteConfig {
   verification: { google: string | null; bing: string | null };
   crawlers: Record<string, { allow: boolean | null; agents: string[] }>;
   llmsTxt: boolean;
+  templateMode?: boolean;
 }
 
 export const site: SiteConfig = parse(siteYaml);
+
+/**
+ * Template mode shows review badges ("Draft", "Placeholder"), the preview
+ * banner and labelled image placeholders. Set `templateMode: false` in
+ * site.yaml for a release look. Production builds still check review status.
+ */
+export const templateMode = site.templateMode !== false;
 
 /** development | preview | production */
 export const DEPLOY_ENV: string = (import.meta.env.DEPLOY_ENV as string) ?? 'development';

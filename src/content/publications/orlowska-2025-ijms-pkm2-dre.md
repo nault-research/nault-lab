@@ -12,7 +12,7 @@ pages: "10853"
 doi: "10.3390/ijms262210853"
 pmid: "41303339"
 pmcid: "PMC12652037"
-themes: []
+themes: [gene-environment-susceptibility]
 keywords: ["PKM2", "TCDD", "liver"]   # author keywords from PubMed
 featured: false
 summaryReview: approved

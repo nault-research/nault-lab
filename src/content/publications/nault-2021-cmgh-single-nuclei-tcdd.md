@@ -13,7 +13,7 @@ doi: "10.1016/j.jcmgh.2020.07.012"
 pmid: "32791302"
 pmcid: "PMC7674514"
 license: "CC BY-NC-ND 4.0"
-themes: []
+themes: [spatial-liver-toxicology]
 keywords: ["Cellular Heterogeneity", "Hepatotoxicant", "TCDD", "Transcriptomics"]  
 featured: true
 summaryReview: approved

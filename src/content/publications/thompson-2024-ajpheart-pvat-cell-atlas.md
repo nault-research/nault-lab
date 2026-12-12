@@ -12,7 +12,7 @@ pages: "H1252-H1265"
 doi: "10.1152/ajpheart.00040.2024"
 pmid: "38517229"
 pmcid: "PMC11380965"
-themes: []
+themes: [perivascular-adipose-biology]
 keywords: ["Dahl-SS rat", "Piezo1", "brown adipose tissue", "mechanotransduction", "perivascular adipose tissue"]   # author keywords from PubMed
 featured: true
 summaryReview: approved

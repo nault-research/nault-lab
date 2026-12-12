@@ -13,7 +13,7 @@
 import SciImage from './SciImage.astro';
 import ReviewNote from './ReviewNote.astro';
 import { site, url, verifiedProfiles } from '../lib/site';
-import { personImage, type Person } from '../lib/content';
+import { personImage, personInitials, type Person } from '../lib/content';
 interface Props { person: Person; headingLevel?: 'h2' | 'h3' }
 const { person, headingLevel = 'h3' } = Astro.props;
 const d = person.data;
@@ -33,7 +33,7 @@ const backId = `pc-back-${person.id}`;
 <article class="pc" data-person-card>
   <div class="pc-inner">
     <div class="pc-face pc-front">
-      <SciImage {...personImage(person)} ratio="4/5" />
+      <SciImage {...personImage(person)} ratio="4/5" initials={personInitials(person)} />
       <div class="pc-caption">
         <H class="pc-name"><a href={profileUrl}>{fullName}</a></H>
         <p class="pc-role">{d.position}</p>

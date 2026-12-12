@@ -11,6 +11,7 @@ import { getFunding, getCollaborations, getPublications, publicationFunding, typ
 import { breadcrumbNode, grantNode, ids } from '../lib/jsonld';
 import { url } from '../lib/site';
 import * as page from '../data/pages/funding.md';
+import { hasAcknowledgements } from '../lib/funding-page';
 
 const { title, description, review = 'draft' } = page.frontmatter as { title: string; description: string; review?: 'placeholder' | 'draft' | 'approved' };
 const { Content } = page;
@@ -37,7 +38,7 @@ const sections = [
     <ReviewNote status={review} />
   </div>
   <div class="container body">
-    {sections.length === 0 && <p class="faint">No funding records yet. Add them in <code>src/content/funding/</code> (template: <code>docs/templates/funding.md</code>).</p>}
+    {sections.length === 0 && <p class="faint">Funding information will be listed here.</p>}
     {sections.map((s) => (
       <section aria-labelledby={`f-${s.id}`}>
         <h2 id={`f-${s.id}`} class="eyebrow">{s.label}</h2>
@@ -62,7 +63,7 @@ const sections = [
         </ul>
       </section>
     ))}
-    <div class="prose ack"><Content /></div>
+    {hasAcknowledgements && <div class="prose ack"><Content /></div>}
   </div>
 </BaseLayout>
 <style>

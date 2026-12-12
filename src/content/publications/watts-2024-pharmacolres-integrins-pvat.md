@@ -11,7 +11,7 @@ pages: "107269"
 doi: "10.1016/j.phrs.2024.107269"
 pmid: "38880313"
 pmcid: "PMC11418586"
-themes: []
+themes: [perivascular-adipose-biology]
 keywords: ["cell communication", "collagen- aorta", "integrins", "perivascular adipose tissue", "stress relaxation"]   # author keywords from PubMed
 featured: true
 summaryReview: approved

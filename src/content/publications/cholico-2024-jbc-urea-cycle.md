@@ -13,7 +13,7 @@ pages: "105500"
 doi: "10.1016/j.jbc.2023.105500"
 pmid: "38013089"
 pmcid: "PMC10731612"
-themes: []
+themes: [gene-environment-susceptibility]
 keywords: ["2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD)", "ammonia", "aryl hydrocarbon receptor (AHR)", "liver", "toxicogenomics"]
 featured: false
 summaryReview: approved

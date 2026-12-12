@@ -12,7 +12,7 @@ pages: "461-467"
 doi: "10.1161/ATVBAHA.124.321688"
 pmid: "39945069"
 pmcid: "PMC11945577"
-themes: []
+themes: [perivascular-adipose-biology]
 keywords: ["adipose tissue", "arteries", "blood pressure", "hypertension", "mechanotransduction, cellular"]   # author keywords from PubMed
 featured: false
 summaryReview: approved

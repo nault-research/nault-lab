@@ -166,6 +166,11 @@ export const dataTypeLabels: Record<DataLink['type'], string> = {
 export const isFormer = (p: Person) => p.data.role === 'alumni' || !p.data.current;
 
 /** Portrait (or labelled placeholder) for a person. */
+/** Initials for a person, e.g. "Rance Nault" → "RN". */
+export const personInitials = (p: Person) =>
+  p.data.name.replace(/[^\p{L}\s.-]/gu, '').split(/\s+/).filter((w) => !/^[A-Z]\.$/.test(w) && w.length > 1)
+    .slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
+
 export const personImage = (p: Person) =>
   p.data.image ?? { alt: `Portrait of ${p.data.name}`, label: 'Portrait — portrait', modality: 'portrait' as const, ratio: '4/5' };
 

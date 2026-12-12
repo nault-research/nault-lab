@@ -14,7 +14,7 @@ image:
   modality: portrait
 expertise: [Toxicogenomics, Computational Toxicology, Systems Toxicology]
 interests: []
-themes: [spatial-liver-toxicology, gene-environment-susceptibility, computational-toxicology, fair-data]
+themes: [spatial-liver-toxicology, gene-environment-susceptibility, computational-toxicology, fair-data, perivascular-adipose-biology]
 
 # --- Identifiers & contact ---
 orcid: https://orcid.org/0000-0002-6822-4962 

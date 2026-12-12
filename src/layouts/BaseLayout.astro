@@ -12,7 +12,8 @@ import '@fontsource-variable/instrument-sans';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site, canonical, stripBase, isIndexable, DEPLOY_ENV, url } from '../lib/site';
+import { site, canonical, stripBase, isIndexable, DEPLOY_ENV, url, templateMode } from '../lib/site';
+const showBanner = templateMode && DEPLOY_ENV !== 'production';
 import { graph, websiteNode, labNode, institutionNodes, webPageNode } from '../lib/jsonld';
 
 interface Props {
@@ -81,10 +82,10 @@ const ld = graph([websiteNode(), labNode(), ...institutionNodes(), webPageNode(p
 
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   </head>
-  <body class:list={{ "has-env-banner": DEPLOY_ENV !== "production", "full-bleed": fullBleed }}>
+  <body class:list={{ "has-env-banner": showBanner, "full-bleed": fullBleed }}>
     <a class="skip-link" href="#main">Skip to content</a>
     <span id="new-tab-note" hidden>Opens in a new tab</span>
-    {DEPLOY_ENV !== 'production' && (
+    {showBanner && (
       <div class="env-banner" role="note">
         Development preview ({DEPLOY_ENV}) — not indexed by search engines. Content marked “draft” or “placeholder” is awaiting investigator review.
       </div>

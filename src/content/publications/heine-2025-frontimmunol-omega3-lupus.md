@@ -11,7 +11,7 @@ pages: "1646133"
 doi: "10.3389/fimmu.2025.1646133"
 pmid: "41169395"
 pmcid: "PMC12568668"
-themes: []
+themes: [gene-environment-susceptibility]
 keywords: ["autoimmunity", "fetal liver-derived alveolar-like macrophage (FLAM)", "glucocorticoid (GC)", "interferon (IFN)", "lupus", "omega-3 fatty acid"] 
 featured: false
 summaryReview: approved

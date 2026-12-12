@@ -11,6 +11,7 @@ Read this first. Then load only the files the task needs. The map below tells yo
 | Homepage text | `src/data/home.yaml` |
 | Datasets, code, standards (Data & Tools) | `src/data/products.tsv` |
 | FAIR and collaborations text | `src/data/pages/*.md` |
+| Release look vs. template look | `templateMode` in `src/data/site.yaml` (see docs/content-guide.md) |
 | Record fields and validation | `src/content.config.ts` |
 | Colours, type, spacing | `src/styles/tokens.css` |
 | Page templates | `src/pages/` |
@@ -22,7 +23,7 @@ Read this first. Then load only the files the task needs. The map below tells yo
 
 1. **Never fabricate scientific information.** Don't invent publications, findings, people, funding, affiliations or identifiers. Take bibliographic data only from authoritative sources (DOI or PubMed) and record the source in a comment. Leave unknown values out.
 2. **Never publish confidential material**, such as grant aims, unpublished results or internal records.
-3. **Keep the review gate.** New or changed scientific text stays `review: draft` (or `summaryReview: draft`). Only the investigator sets `approved`.
+3. **Keep the review gate.** New or changed scientific text stays `review: draft` (or `summaryReview: draft`). Only the investigator sets `approved`. `templateMode: false` hides the review notices on the rendered site; it does not approve anything, and the production build still checks `review`.
 4. **Keep pages static.** Primary content must be in the generated HTML. JavaScript may only enhance it.
 5. **Keep it simple.** Reuse the existing components. Don't add React, Vue, a CMS, a database or new dependencies unless there is a clear requirement and the investigator agrees.
 6. **Keep the visual identity.** Use the tokens in `tokens.css`. Avoid glow effects, glassmorphism, particle effects and stock or AI-generated imagery.

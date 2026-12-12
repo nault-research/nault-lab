@@ -1,6 +1,6 @@
 # Lab life page (/lab-life/). Photos appear in this order.
 # For each photo: put the file in public/images/lab-life/ and add an entry.
-#   src:      /images/lab-life/<file>.jpg   (omit to show a labelled placeholder)
+#   src:      /images/lab-life/<file>.jpg   (photos without a file are hidden on the live site)
 #   alt:      what the photo shows (required, for screen readers)
 #   caption:  optional, shown under the photo
 #   date:     optional, e.g. "2026-05" (shown with the caption)
@@ -9,15 +9,10 @@
 
 intro: ""   # optional sentence or two above the photos
 
-photos:
-  - alt: "Lab group photo"
-    caption: "Placeholder — lab group photo"
-    wide: true
-  - alt: "Lab members at work at the bench"
-    caption: "Placeholder — in the lab"
-  - alt: "Poster session at a conference"
-    caption: "Placeholder — at a conference"
-  - alt: "Lab outing or celebration"
-    caption: "Placeholder — lab outing"
-  - alt: "Microscopy session"
-    caption: "Placeholder — imaging day"
+photos: []
+# Example (copy, uncomment and edit):
+# photos:
+#   - src: /images/lab-life/group-2026.jpg
+#     alt: "The Nault Lab group in front of the Life Sciences building"
+#     caption: "Lab group, fall 2026"
+#     wide: true

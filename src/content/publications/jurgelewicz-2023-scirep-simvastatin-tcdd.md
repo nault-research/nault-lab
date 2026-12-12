@@ -12,7 +12,7 @@ pages: "16598"
 doi: "10.1038/s41598-023-42972-8"
 pmid: "37789023"
 pmcid: "PMC10547718"
-themes: []
+themes: [gene-environment-susceptibility, spatial-liver-toxicology]
 keywords: []   # none listed in PubMed — add your own
 featured: true
 summaryReview: approved

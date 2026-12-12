@@ -9,7 +9,7 @@ status: published
 volume: "36"
 pages: "100441"
 doi: "10.1016/j.cotox.2023.100441"
-themes: []
+themes: [spatial-liver-toxicology]
 keywords: [] 
 featured: true
 summaryReview: approved

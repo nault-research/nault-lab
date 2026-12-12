@@ -5,6 +5,7 @@
  * while non-approved content exists (scripts/validate-content.mjs).
  */
 interface Props { status: 'placeholder' | 'draft' | 'approved' }
+import { templateMode } from '../lib/site';
 const { status } = Astro.props;
 const text = {
   placeholder: 'Development placeholder — not factual content',
@@ -12,4 +13,4 @@ const text = {
   approved: '',
 }[status];
 ---
-{status !== 'approved' && <p class="review-note" data-review={status}>{text}</p>}
+{templateMode && status !== 'approved' && <p class="review-note" data-review={status}>{text}</p>}

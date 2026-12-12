@@ -6,7 +6,7 @@ import SciImage from '../../components/SciImage.astro';
 import ReviewNote from '../../components/ReviewNote.astro';
 import PublicationItem from '../../components/PublicationItem.astro';
 import { site, url, verifiedProfiles } from '../../lib/site';
-import { getPeople, getPublications, getThemes, getNews, isFormer, personImage, personDescription, type Person } from '../../lib/content';
+import { getPeople, getPublications, getThemes, getNews, isFormer, personImage, personInitials, personDescription, type Person } from '../../lib/content';
 import { authorName } from '../../lib/citations';
 import { breadcrumbNode, personNode } from '../../lib/jsonld';
 
@@ -57,7 +57,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'People', path: '/people/' 
         <ReviewNote status={d.review} />
         {d.orcid && <p class="mono"><a href={d.orcid} rel="noopener">ORCID {d.orcid.replace('https://orcid.org/', '')}</a></p>}
       </div>
-      <div class="prof-img"><SciImage {...personImage(person)} priority /></div>
+      <div class="prof-img"><SciImage {...personImage(person)} priority initials={personInitials(person)} /></div>
     </div>
 
     <div class="prof-body">

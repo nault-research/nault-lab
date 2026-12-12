@@ -11,7 +11,7 @@ issue: "2"
 pages: "148-159"
 doi: "10.3390/receptors2020009"
 license: "CC BY 4.0"
-themes: []
+themes: [spatial-liver-toxicology, gene-environment-susceptibility]
 keywords: []  
 featured: true
 summaryReview: approved

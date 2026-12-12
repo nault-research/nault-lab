@@ -13,7 +13,7 @@ doi: "10.1038/s41598-025-21357-z"
 pmid: "41136526"
 pmcid: "PMC12552753"
 license: "CC BY-NC-ND 4.0"
-themes: []
+themes: [gene-environment-susceptibility, spatial-liver-toxicology]
 keywords: ["2,3,7,8-Tetrachlorodibenzo-p-dioxin (TCDD)", "Aryl hydrocarbon receptor (AHR)", "Long non-coding RNAs (lncRNAs)", "Metabolic dysfunction-associated steatotic liver disease (MASLD)", "Single-nuclei RNAseq (snRNAseq)", "Toxicology"] 
 featured: false
 summaryReview: approved

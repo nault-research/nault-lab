@@ -21,7 +21,7 @@ Optional local preview: run `npm install` once, then `npm run dev`.
 | **Add a collaboration** | `docs/templates/collaboration.md` → `src/content/collaborations/`. Front of the card: logo and name. Back: `description` and a "Visit website" link to `url`. Put logos in `public/images/collaborations/`. The intro text above the cards is in `src/data/pages/collaborations.md`. |
 | **Record an award or honor** | Add it to the person's file: `awards:` then `- { title: "…", year: 2026 }`. To link it to a news post, add `news: <news-file-id>`; otherwise `url:` for an external page. It appears only on that person's profile, under "Honors", and only when the list isn't empty — nothing changes on the cards. |
 | **Connect a news post to people** | In the news file, `people: [jaide-mickel, rance-nault]`. The post shows under "In the news" on their profiles, and their names link from the post. |
-| **Add funding** | `docs/templates/funding.md` → `src/content/funding/`. `status: active` or `completed` decides "Current" or "Past". The acknowledgements text is in `src/data/pages/funding.md`. Delete the two placeholder grant files when you add real ones. |
+| **Add funding** | `docs/templates/funding.md` → `src/content/funding/`. `status: active` or `completed` decides "Current" or "Past". The acknowledgements text is in `src/data/pages/funding.md`. A publication can name a grant with `funding: ["NIEHS P42 ES004911"]`; it links to the grant record whose `award` matches. While there are no grant records and no acknowledgements text, the Funding page hides itself. |
 | **Add lab-life photos** | Put photos in `public/images/lab-life/` and add entries (`src`, `alt`, optional `caption`, `date`, `wide`) to `src/data/lab-life.yaml`. Only post photos everyone in them is happy to share. |
 | **Add a team member** | `docs/templates/person.md` → `src/content/people/`. Put a photo in `public/images/people/` and set `image.src`. For alumni, set `current: false`. |
 | **Add or update a research theme** | `docs/templates/research-theme.md` → `src/content/research/`. The body text is Markdown. Publications, data and people link up automatically through IDs. |
@@ -50,3 +50,12 @@ Every record has `review` (publications: `summaryReview`):
 - `approved` — ready for the public site
 
 The preview site shows everything, with the notices. A production build refuses to run while anything is unapproved.
+
+### Template mode
+
+`templateMode` in `src/data/site.yaml` controls whether the site *looks* unfinished:
+
+- `true` — shows the amber review notices, the "Development preview" banner and labelled image placeholders. Use this while writing content.
+- `false` (current setting) — the release look: no notices, no banner, and empty images are plain tiles (portraits show the person's initials). Pages with nothing on them yet, such as Lab life and Funding, hide themselves and their links.
+
+Template mode changes appearance only. `review:` still records what has been approved, and a production build still refuses to run while anything is unapproved.

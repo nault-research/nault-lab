@@ -6,6 +6,12 @@
 # investigator has confirmed it. `null` values are simply not rendered.
 # ---------------------------------------------------------------------------
 
+# Template mode: true shows "Draft"/"Placeholder" badges, the preview banner
+# and labelled image placeholders while content is being written.
+# false = release look (badges and labels hidden). Production builds still
+# refuse to run while content is not marked `review: approved`.
+templateMode: false
+
 # Canonical production origin. Canonical URLs, sitemap entries and JSON-LD
 # @id values are always built from this origin, even in preview builds.
 origin: "https://www.rancenault.com"
@@ -39,7 +45,7 @@ department:
 
 # Contact details. Leave null until confirmed by the investigator.
 contact:
-  email: null            # e.g. "lab@msu.edu" — NOT YET VERIFIED
+  email: "naultran@msu.edu"
   phone: null            # public sources disagree; confirm before adding
   address:
     streetAddress: null  # public sources list both B403 and B439 Life Sciences; confirm
@@ -56,8 +62,12 @@ profiles:
   iit:
     label: "MSU Institute for Integrative Toxicology directory"
     url: "https://iit.msu.edu/directory/nault_rance.html"
-  orcid: "https://orcid.org/0000-0002-6822-4962" 
-  googleScholar: "https://scholar.google.com/citations?hl=en&user=WofVh40AAAAJ"
+  orcid:
+    label: "ORCID"
+    url: "https://orcid.org/0000-0002-6822-4962"
+  googleScholar:
+    label: "Google Scholar"
+    url: "https://scholar.google.com/citations?hl=en&user=WofVh40AAAAJ"
   github: null           # NOT YET VERIFIED (lab or personal organisation)
   pubmed:
     label: "PubMed author search"

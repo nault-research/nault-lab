@@ -12,7 +12,7 @@ pages: "135-148"
 doi: "10.1093/toxsci/kfac109"
 pmid: "36222588"
 pmcid: "PMC9887712"
-themes: []
+themes: [spatial-liver-toxicology]
 keywords: ["liver", "metabolic zonation", "nonalcoholic fatty liver disease", "toxicant-associated fatty liver disease", "toxicology"]  
 featured: true
 summaryReview: approved

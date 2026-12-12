@@ -1,7 +1,7 @@
 ---
 title: "Collaborations"
 description: "Scientific collaborations and team science at the Nault Lab, Michigan State University."
-review: placeholder
+review: draft
 ---
 
-*Development placeholder — replace this text with an investigator-approved description of the lab's collaborations and team science. List only collaborations the partners have agreed to make public.*
+Much of our work is done with others. Spatial and single-cell studies of toxicant exposure need histology, analytical chemistry, imaging and bioinformatics, and no one lab holds all of it. The centers and programs below are the collaborations our work is part of.

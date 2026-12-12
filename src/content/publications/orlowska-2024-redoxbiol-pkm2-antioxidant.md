@@ -11,7 +11,7 @@ pages: "103405"
 doi: "10.1016/j.redox.2024.103405"
 pmid: "39490313"
 pmcid: "PMC11543540"
-themes: []
+themes: [gene-environment-susceptibility]
 keywords: []
 featured: false
 summaryReview: approved
