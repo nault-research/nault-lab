@@ -9,15 +9,20 @@ status: preprint
 doi: "10.64898/2026.11.30.770187"
 themes: [spatial-liver-toxicology, computational-toxicology, fair-data]
 keywords: ["Metabolic dysfunction-associated steatotic liver disease (MASLD)", "Liver zonation", "Centrilobular steatosis", "Periportal steatosis", "Transcriptomics", "Toxicant-associated steatosis", "Diet-induced steatosis"]
+chemicals: ["PFOS (perfluorooctane sulfonate)", "TCDD (2,3,7,8-tetrachlorodibenzo-p-dioxin)"]
+diets: ["Gubra Amylin NASH (GAN) diet", "Choline-deficient, L-amino acid-defined, high-fat diet (CDAHFD)"]
+models: [C57BL/6J mouse]
+methods: [bulk RNA sequencing, "Iterative Bleaching Extends Multiplexity (IBEX) imaging"]
 featured: true
-summary: "This is a test"
+summary: "In hepatic steatosis, lipids can begin to accumulate in different zones, yet little is known about why. In this study we leverage models of periportal and centrilobular steatosis and show that zone-selective steatosis implicates distinct metabolic pathways."
+findings:
+    - "PFOS and GAN are models of centrilobular steatosis."
+    - "TCDD and CDAHFD are models of periportal steatosis."
+    - "Periportal and centrilobular steatosis appear to be distinct disease subtypes."
 license: "CC BY-NC-ND 4.0"
 summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
-# type: dataset | code | software | protocol | other   (repository, url required)
-# Examples:
-#   - { type: dataset, repository: "GEO", accession: "GSE000000", url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE000000", label: "snRNA-seq of mouse liver" }
-#   - { type: dataset, repository: "figshare", doi: "10.6084/m9.figshare.0000000", url: "https://doi.org/10.6084/m9.figshare.0000000" }
-#   - { type: code, repository: "GitHub", url: "https://github.com/user/repo", label: "Analysis code" }
-data: []
+#data:
+#  - { type: dataset, repository: "BioImage Archive", accession: "S-BIAD3956", url: "https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD3956", label: "post-MALDI Immunofluorescence Imaging" }
+#  - { type: dataset, repository: "MassIVE", accession: "MSV000102850", url: "https://massive.ucsd.edu/ProteoSAFe/dataset.jsp?accession=MSV000102850", label: "Raw MS data" }
 ---

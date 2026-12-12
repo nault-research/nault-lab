@@ -24,7 +24,8 @@ questions: []
 findings: []
 limitations: []
 summaryReview: draft   # placeholder | draft | approved
-chemicals: []
+chemicals: []         # one item per chemical, e.g. ["PFOS (perfluorooctane sulfonate)"] — quote items that contain commas
+diets: []             # e.g. ["High-fat diet (HFD)"]
 genes: []
 models: []
 methods: []
@@ -35,5 +36,6 @@ data: []
 #   - { type: code, repository: "GitHub", url: "https://github.com/user/repo", label: "Analysis code" }
 datasets: []           # optional: ids of standalone records in src/content/resources/
 software: []           # optional: ids of standalone records in src/content/resources/
+funding: []           # funding ids or award numbers, e.g. ["NIEHS P42 ES004911"] — links to /funding/ when a record has that award
 links: []              # - { label: "Code", url: "https://..." }
 ---

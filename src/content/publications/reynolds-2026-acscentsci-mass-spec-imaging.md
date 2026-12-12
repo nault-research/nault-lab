@@ -10,16 +10,20 @@ doi: "10.1021/acscentsci.6c00846"
 # volume / issue / pages: add once the issue is assigned (ASAP articles don't have them yet)
 # pmid / pmcid: add once PubMed indexes it
 themes: [spatial-liver-toxicology, fair-data]
-keywords: [mass spectrometry imaging, spatial biology, PFOS, isomers, zonation]
+keywords: [mass spectrometry imaging, spatial biology, PFOS, isomers, zonation, lipidomics, toxicokinetic]
+chemicals: ["PFOS (perfluorooctane sulfonate)"]
+models: [C57BL/6J mouse]
+methods: [MALDI-TIMS-MS imaging, immunofluorescence]
 featured: true
-summary: "this is a test"
+summary: "Do PFOS isomers distribute in the liver lobule equally? This study used on-tissue mass spectrometry imaging to show that branched and linear PFOS isomers show differences in levels across zones of the liver."
+findings:
+    - "Linear PFOS was enriched in the pericentral (centrilobular) zone."
+    - "Branched PFOS was distributed more evenly across the lobule."
+    - "Lipid levels changed in a zonated manner."
 license: "CC BY 4.0"
 summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
-# type: dataset | code | software | protocol | other   (repository, url required)
-# Examples:
-#   - { type: dataset, repository: "GEO", accession: "GSE000000", url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE000000", label: "snRNA-seq of mouse liver" }
-#   - { type: dataset, repository: "figshare", doi: "10.6084/m9.figshare.0000000", url: "https://doi.org/10.6084/m9.figshare.0000000" }
-#   - { type: code, repository: "GitHub", url: "https://github.com/user/repo", label: "Analysis code" }
-data: []
+data:
+  - { type: dataset, repository: "BioImage Archive", accession: "S-BIAD3956", url: "https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD3956", label: "post-MALDI Immunofluorescence Imaging" }
+  - { type: dataset, repository: "MassIVE", accession: "MSV000102850", url: "https://massive.ucsd.edu/ProteoSAFe/dataset.jsp?accession=MSV000102850", label: "Raw MS data" }
 ---

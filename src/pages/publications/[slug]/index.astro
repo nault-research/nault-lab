@@ -10,7 +10,7 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import ReviewNote from '../../../components/ReviewNote.astro';
 import SciImage from '../../../components/SciImage.astro';
 import { url, isProduction } from '../../../lib/site';
-import { getPublications, getThemes, getPeople, getProducts, productsForPublication, showSummary, typeLabels, pubKeywords, type Publication } from '../../../lib/content';
+import { getPublications, getThemes, getPeople, getProducts, productsForPublication, getFunding, publicationFunding, showSummary, typeLabels, pubKeywords, type Publication } from '../../../lib/content';
 import { authorName, citation } from '../../../lib/citations';
 import { breadcrumbNode, publicationNode, productNode } from '../../../lib/jsonld';
 
@@ -22,7 +22,8 @@ export async function getStaticPaths() {
 const { pub } = Astro.props as { pub: Publication };
 const d = pub.data;
 const { Content } = await render(pub);
-const [pubs, themes, people, products] = await Promise.all([getPublications(), getThemes(), getPeople(), getProducts()]);
+const [pubs, themes, people, products, grants] = await Promise.all([getPublications(), getThemes(), getPeople(), getProducts(), getFunding()]);
+const funding = publicationFunding(pub, grants);
 const pubThemes = themes.filter((t) => d.themes.includes(t.id));
 const memberIds = Object.fromEntries(people.map((p) => [p.data.name, p.id]));
 const preprint = d.preprint ? pubs.find((p) => p.id === d.preprint) : undefined;
@@ -51,7 +52,7 @@ const meta = [
   ...(d.fullTextUrl ? [{ name: 'citation_fulltext_html_url', content: d.fullTextUrl }] : []),
 ];
 ---
-<BaseLayout title={title} {description} ogType="article" {meta} jsonld={[breadcrumbNode(crumbs), publicationNode(pub, memberIds, keywords), ...pubData.map(productNode)]}>
+<BaseLayout title={title} {description} ogType="article" {meta} jsonld={[breadcrumbNode(crumbs), publicationNode(pub, memberIds, keywords, funding), ...pubData.map(productNode)]}>
   <article class="container p-wrap">
     <header class="p-head">
       <Breadcrumbs items={crumbs} />
@@ -117,10 +118,12 @@ const meta = [
           {d.pmcid && <><dt>PMCID</dt><dd><a href={`https://pmc.ncbi.nlm.nih.gov/articles/${d.pmcid}/`} rel="noopener">{d.pmcid}</a></dd></>}
           {pubThemes.length > 0 && <><dt>Themes</dt><dd>{pubThemes.map((t, i) => <>{i > 0 && ', '}<a href={url(`/research/${t.id}/`)}>{t.data.shortTitle}</a></>)}</dd></>}
           {keywords.length > 0 && <><dt>Keywords</dt><dd><ul class="tags kw">{keywords.map((k) => <li class="tag">{k}</li>)}</ul></dd></>}
-          {d.chemicals.length > 0 && <><dt>Chemicals</dt><dd>{d.chemicals.join(', ')}</dd></>}
-          {d.genes.length > 0 && <><dt>Genes / pathways</dt><dd>{d.genes.join(', ')}</dd></>}
-          {d.models.length > 0 && <><dt>Models</dt><dd>{d.models.join(', ')}</dd></>}
-          {d.methods.length > 0 && <><dt>Methods</dt><dd>{d.methods.join(', ')}</dd></>}
+          {d.chemicals.length > 0 && <><dt>Chemicals</dt><dd>{d.chemicals.join('; ')}</dd></>}
+          {d.diets.length > 0 && <><dt>Diets</dt><dd>{d.diets.join('; ')}</dd></>}
+          {d.genes.length > 0 && <><dt>Genes / pathways</dt><dd>{d.genes.join('; ')}</dd></>}
+          {d.models.length > 0 && <><dt>Models</dt><dd>{d.models.join('; ')}</dd></>}
+          {d.methods.length > 0 && <><dt>Methods</dt><dd>{d.methods.join('; ')}</dd></>}
+          {funding.length > 0 && <><dt>Funding</dt><dd><ul class="fund">{funding.map(({ ref, grant }) => <li>{grant ? <a href={url(`/funding/#${grant.id}`)}>{grant.data.award ? `${grant.data.funder} ${grant.data.award}` : grant.data.title}</a> : ref}</li>)}</ul></dd></>}
           {preprint && <><dt>Preprint</dt><dd><a href={url(`/publications/${preprint.id}/`)}>{preprint.data.journal} ({preprint.data.year})</a></dd></>}
           {published && <><dt>Published as</dt><dd><a href={url(`/publications/${published.id}/`)}>{published.data.journal} ({published.data.year})</a></dd></>}
           {d.links.map((l) => <><dt>Link</dt><dd><a href={l.url} rel="noopener">{l.label}</a></dd></>)}
@@ -131,6 +134,7 @@ const meta = [
   </article>
 </BaseLayout>
 <style>
+  .fund { list-style: none; padding: 0; display: grid; gap: 0.2rem; }
   .p-wrap { padding-block: var(--sp-8); display: grid; gap: var(--sp-7); }
   .p-head { display: grid; gap: var(--sp-4); justify-items: start; max-width: 56rem; }
   .p-head h1 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.8rem); }

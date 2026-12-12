@@ -65,6 +65,30 @@ for (const r of db.people) refCheck(r, 'themes', 'research');
 for (const r of db.resources) { refCheck(r, 'publications', 'publications'); refCheck(r, 'themes', 'research'); }
 for (const r of db.news) { refCheck(r, 'themes', 'research'); refCheck(r, 'people', 'people'); }
 for (const r of db.funding) refCheck(r, 'collaboration', 'collaborations');
+// Publication funding: funding ids or award numbers; unmatched ones are shown as plain text.
+const normGrant = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+for (const r of db.publications) {
+  for (const ref of [].concat(r.data.funding ?? [])) {
+    const n = normGrant(ref);
+    const hit = db.funding.some((g) => normGrant(g.id) === n || (g.data.award && normGrant(g.data.award).length >= 5 && n.includes(normGrant(g.data.award))));
+    if (!hit) warnings.push(`${r.file}: funding "${ref}" matches no record in funding/ (shown as plain text until one with that award number exists)`);
+  }
+}
+
+// Unknown front-matter fields are silently dropped by the site, so flag them (usually a typo).
+{
+  const config = readFileSync(join(root, 'src/content.config.ts'), 'utf8');
+  for (const c of collections) {
+    const block = config.match(new RegExp(`const ${c} = defineCollection\\(\\{([\\s\\S]*?)\\n\\}\\);`));
+    if (!block) continue;
+    const known = new Set([...block[1].matchAll(/^ {4}(\w+)\s*[:,]/gm)].map((m) => m[1]));
+    if (known.size < 3) continue;
+    for (const r of db[c]) {
+      for (const k of Object.keys(r.data ?? {})) if (!known.has(k)) warnings.push(`${r.file}: unknown field "${k}" is ignored by the site`);
+    }
+  }
+}
+
 for (const r of db.people) for (const a of r.data.awards ?? []) if (a.news && !ids.news.has(a.news)) errors.push(`${r.file}: award "${a.title}" → news "${a.news}" does not exist in news/`);
 
 // Duplicate identifiers within publications

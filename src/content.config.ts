@@ -119,11 +119,16 @@ const publications = defineCollection({
     summaryReview: review,
 
     chemicals: z.array(z.string()).default([]),
+    diets: z.array(z.string()).default([]),   // e.g. "high-fat diet", "CDAHFD"
     genes: z.array(z.string()).default([]),
     models: z.array(z.string()).default([]),
     methods: z.array(z.string()).default([]),
     // Data and code deposited for this paper (leave [] if none).
     data: z.array(dataLink).default([]),
+    // Grants that supported this paper: a funding id (src/content/funding/<id>.md)
+    // or an award number, e.g. "NIEHS P42 ES004911". Award numbers are matched to
+    // funding records by their `award` field; unmatched ones show as plain text.
+    funding: z.array(z.string()).default([]),
     // Links to standalone records in src/content/resources/ (optional).
     datasets: idList,
     software: idList,

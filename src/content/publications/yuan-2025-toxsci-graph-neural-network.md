@@ -12,15 +12,15 @@ pages: "19-29"
 doi: "10.1093/toxsci/kfaf065"
 pmid: "40445920"
 pmcid: "PMC12198668"
-themes: []
+themes: [computational-toxicology, fair-data]
 keywords: ["artificial intelligence", "graph neural networks", "metabolism", "mice", "toxicogenetics"]   # author keywords from PubMed
+chemicals: ["TCDD (2,3,7,8-tetrachlorodibenzo-p-dioxin)"]
+models: [mouse]
+methods: [graph neural network]
 featured: true
 summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
-# type: dataset | code | software | protocol | other   (repository, url required)
-# Examples:
-#   - { type: dataset, repository: "GEO", accession: "GSE000000", url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE000000", label: "snRNA-seq of mouse liver" }
-#   - { type: dataset, repository: "figshare", doi: "10.6084/m9.figshare.0000000", url: "https://doi.org/10.6084/m9.figshare.0000000" }
-#   - { type: code, repository: "GitHub", url: "https://github.com/user/repo", label: "Analysis code" }
-data: []
+data:
+  - { type: code, repository: "GitHub", url: "https://github.com/jyb4444/Reticula_GNN", label: "Reticula GNN analysis code" }
+funding: ["NIEHS P42 ES004911"]
 ---

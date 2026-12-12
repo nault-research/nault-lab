@@ -7,7 +7,7 @@
  */
 import { site, canonical } from './site';
 import { authorName, splitName } from './citations';
-import { isFormer, personDescription, type Publication, type Person, type Theme, type Product } from './content';
+import { isFormer, personDescription, type Publication, type Person, type Theme, type Product, type Funding } from './content';
 
 type Node = Record<string, unknown>;
 
@@ -20,7 +20,21 @@ export const ids = {
   publication: (id: string) => canonical(`/publications/${id}/#article`),
   theme: (id: string) => canonical(`/research/${id}/#topic`),
   data: (key: string) => canonical(`/data-tools/#data-${key}`),
+  grant: (id: string) => canonical(`/funding/#${id}`),
 };
+
+/** A funding record as a MonetaryGrant (used on /funding/ and on publications). */
+export function grantNode(g: Funding, fundedItem?: string): Node {
+  return {
+    '@type': 'MonetaryGrant',
+    '@id': ids.grant(g.id),
+    name: g.data.title,
+    ...(g.data.award ? { identifier: g.data.award } : {}),
+    funder: { '@type': 'Organization', name: g.data.funder },
+    ...(g.data.url ? { url: g.data.url } : {}),
+    ...(fundedItem ? { fundedItem: { '@id': fundedItem } } : {}),
+  };
+}
 
 export function websiteNode(): Node {
   return {
@@ -106,7 +120,12 @@ export function personNode(p: Person): Node {
   return node;
 }
 
-export function publicationNode(pub: Publication, labMemberIds: Record<string, string> = {}, keywords: string[] = []): Node {
+export function publicationNode(
+  pub: Publication,
+  labMemberIds: Record<string, string> = {},
+  keywords: string[] = [],
+  funding: { ref: string; grant?: Funding }[] = [],
+): Node {
   const d = pub.data;
   const identifiers: Node[] = [];
   if (d.doi) identifiers.push({ '@type': 'PropertyValue', propertyID: 'DOI', value: d.doi });
@@ -140,6 +159,9 @@ export function publicationNode(pub: Publication, labMemberIds: Record<string, s
   if (d.pages) node.pagination = d.pages;
   if (d.status === 'preprint') node.creativeWorkStatus = 'Preprint';
   if (keywords.length) node.keywords = keywords;
+  if (funding.length) {
+    node.funding = funding.map(({ ref, grant }) => (grant ? grantNode(grant) : { '@type': 'MonetaryGrant', name: ref }));
+  }
   return node;
 }
 

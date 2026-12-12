@@ -306,6 +306,23 @@ export async function getCollaborations(): Promise<Collaboration[]> {
   return (await getCollection('collaborations')).sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
 }
 
+/** Normalise a grant reference for matching: "NIEHS P42 ES004911" → "niehsp42es004911". */
+const normGrant = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** Resolve a publication's `funding` entry to a funding record by id or award number. */
+export function matchFunding(ref: string, grants: Funding[]): Funding | undefined {
+  const r = normGrant(ref);
+  return grants.find((g) => {
+    if (normGrant(g.id) === r) return true;
+    const a = g.data.award ? normGrant(g.data.award) : '';
+    return a.length >= 5 && r.includes(a);
+  });
+}
+
+export function publicationFunding(pub: Publication, grants: Funding[]): { ref: string; grant?: Funding }[] {
+  return pub.data.funding.map((ref) => ({ ref, grant: matchFunding(ref, grants) }));
+}
+
 export async function getFunding(): Promise<Funding[]> {
   return (await getCollection('funding')).sort(
     (a, b) => a.data.order - b.data.order || (b.data.start ?? 0) - (a.data.start ?? 0) || a.data.title.localeCompare(b.data.title),
