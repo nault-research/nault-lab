@@ -1,26 +1,26 @@
 ---
-title: "Genetic and environmental determinants of susceptibility"
-shortTitle: "Gene × Environment"
-order: 2
+title: "Determinants of susceptibility"
+shortTitle: "Susceptibility"
+order: 5
 accent: violet
-description: "Why responses to chemical exposure differ between individuals, species and tissues, and how gene regulation and co-exposures shape that variation."
-summary: "People differ in how they respond to the same exposure. We study the gene regulatory mechanisms behind that variation, including receptor-mediated gene expression, species differences and the effects of diet and co-exposures."
+description: "Why the same exposure affects individuals differently: gene regulation, genetic background, species differences, diet and co-exposure with drugs and other chemicals."
+summary: "Two people with the same exposure can have very different outcomes. We study the sources of that variation — how a single regulatory element changes an outcome, how far results in one species carry to another, and what happens when exposures combine."
 hero:
   src: /images/gene-environment.png
-  alt: "Diagram of gene and environment interactions in the liver"
-  label: "Gene × environment graphic — panoramic"
+  alt: "Diagram of gene and environment interactions shaping susceptibility"
+  label: "Gene by environment graphic — panoramic"
   modality: zonation
   ratio: "2/1"
 questions:
-  - "Which gene regulatory mechanisms determine how strongly a tissue responds to a chemical exposure?"
-  - "How well do findings in mouse models translate to human biology?"
-  - "How do diet, drugs and other co-exposures change the response to an environmental chemical?"
-keywords: [aryl hydrocarbon receptor, gene regulation, species differences, co-exposure, diet, susceptibility]
-people: [rance-nault]
-related: [spatial-liver-toxicology, computational-toxicology]
+  - "How much does a single regulatory element in the genome change the outcome of an exposure?"
+  - "How far do findings in one species carry over to another, and what does that mean for human relevance?"
+  - "What happens when an environmental chemical is combined with a drug, a diet or another exposure?"
+keywords: [gene-environment interaction, aryl hydrocarbon receptor, dioxin response element, species differences, co-exposure, drug-chemical interaction, diet, genetic models]
+people: [rance-nault, emily-ferguson, jaide-mickel]
+related: [mechanistic-toxicology, toxicogenomics-single-cell]
 review: draft
 ---
 
-Two people with the same exposure can have very different outcomes. Some of that variation is genetic, some comes from diet, medication and other exposures, and some from where in the body the chemical ends up.
+Exposure alone rarely explains an outcome. Genetic background, the state of the liver, what else a person is taking and what they eat all change the result, and so does the species a study is done in.
 
-We study the molecular mechanisms behind this variation, with a focus on receptor-mediated gene regulation in the liver, differences between cell types and species, and the effects of combined exposures such as a chemical together with a drug or a particular diet.
+We approach this from several directions: genetic models in which one receptor binding site has been removed, so that a single regulatory step can be tested on its own; comparisons of the same exposure across species and across cell types; and co-exposure studies pairing an environmental chemical with a drug or a diet.

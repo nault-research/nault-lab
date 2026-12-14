@@ -19,7 +19,7 @@ image:
 # --- Expertise (first 6 terms appear on the back of the flip card) ---
 expertise: ["Toxicology"]
 #interests: []
-themes: [spatial-liver-toxicology] 
+themes: [mechanistic-toxicology, gene-environment-susceptibility] 
 
 # --- Identifiers & contact ---
 orcid: https://orcid.org/0009-0000-1938-4356 

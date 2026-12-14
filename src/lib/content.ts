@@ -110,11 +110,25 @@ export function pubKeywords(p: Publication): string[] {
   });
 }
 
-/** Every keyword in use, sorted alphabetically (for the filter dropdown). */
-export function allKeywords(pubs: Publication[]): string[] {
-  const map = new Map<string, string>();
-  for (const p of pubs) for (const k of pubKeywords(p)) if (!map.has(k.toLowerCase())) map.set(k.toLowerCase(), k);
-  return [...map.values()].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+/**
+ * Keywords for the filter dropdown, sorted alphabetically.
+ *
+ * Only keywords shared by at least `minCount` publications are offered, so the
+ * list stays browsable. Every keyword still appears on the publication's own
+ * page, in its JSON-LD and in publications.json, so none is lost to search
+ * engines or AI tools — this limit only affects the dropdown.
+ */
+export function allKeywords(pubs: Publication[], minCount = 2): string[] {
+  const label = new Map<string, string>();
+  const count = new Map<string, number>();
+  for (const p of pubs) {
+    for (const k of new Set(pubKeywords(p).map((k) => k.toLowerCase()))) count.set(k, (count.get(k) ?? 0) + 1);
+    for (const k of pubKeywords(p)) if (!label.has(k.toLowerCase())) label.set(k.toLowerCase(), k);
+  }
+  return [...label.entries()]
+    .filter(([k]) => (count.get(k) ?? 0) >= minCount)
+    .map(([, v]) => v)
+    .sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
 }
 
 /** Stable value for filter matching. */

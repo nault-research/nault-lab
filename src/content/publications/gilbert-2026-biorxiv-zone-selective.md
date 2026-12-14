@@ -7,8 +7,8 @@ journal: "bioRxiv"
 type: preprint
 status: preprint
 doi: "10.64898/2026.11.30.770187"
-themes: [spatial-liver-toxicology, computational-toxicology, fair-data]
-keywords: ["Metabolic dysfunction-associated steatotic liver disease (MASLD)", "Liver zonation", "Centrilobular steatosis", "Periportal steatosis", "Transcriptomics", "Toxicant-associated steatosis", "Diet-induced steatosis"]
+themes: [spatial-liver-toxicology, mechanistic-toxicology, computational-toxicology, fair-data]
+keywords: ["Metabolic dysfunction-associated steatotic liver disease (MASLD)", "Liver zonation", "Centrilobular steatosis", "Periportal steatosis", "transcriptomics", "Toxicant-associated steatosis", "Diet-induced steatosis"]
 chemicals: ["PFOS (perfluorooctane sulfonate)", "TCDD (2,3,7,8-tetrachlorodibenzo-p-dioxin)"]
 diets: ["Gubra Amylin NASH (GAN) diet", "Choline-deficient, L-amino acid-defined, high-fat diet (CDAHFD)"]
 models: [C57BL/6J mouse]

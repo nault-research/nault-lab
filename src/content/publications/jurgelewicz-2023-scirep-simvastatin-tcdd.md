@@ -12,10 +12,18 @@ pages: "16598"
 doi: "10.1038/s41598-023-42972-8"
 pmid: "37789023"
 pmcid: "PMC10547718"
-themes: [gene-environment-susceptibility, spatial-liver-toxicology]
-keywords: []   # none listed in PubMed — add your own
+themes: [gene-environment-susceptibility, toxicogenomics-single-cell]
+keywords: [TCDD, simvastatin, co-exposure, cholesterol homeostasis, single-nuclei RNA-seq, aryl hydrocarbon receptor, steatotic liver disease, drug-chemical interaction]
+chemicals: ["TCDD (2,3,7,8-tetrachlorodibenzo-p-dioxin)", simvastatin]
+models: [C57BL/6 mouse]
+methods: [single-nuclei RNA sequencing, histopathology]
+summary: "People are rarely exposed to one thing at a time. TCDD suppresses cholesterol biosynthesis genes, so this study asked what happens in the liver when mice receive TCDD together with simvastatin, a widely used cholesterol-lowering drug."
+findings:
+  - "Mice given both compounds lost more weight and showed stronger AHR activation than mice given TCDD alone."
+  - "The proportions of liver cell types, including hepatocytes and immune cells, differed between the two treatments."
+  - "Pathways affected only by the combination link cholesterol handling to toxicant-induced metabolic change."
+summaryReview: draft
 featured: true
-summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
 # type: dataset | code | software | protocol | other   (repository, url required)
 # Examples:

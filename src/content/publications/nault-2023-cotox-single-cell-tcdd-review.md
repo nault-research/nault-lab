@@ -9,10 +9,13 @@ status: published
 volume: "36"
 pages: "100441"
 doi: "10.1016/j.cotox.2023.100441"
-themes: [spatial-liver-toxicology]
-keywords: [] 
+themes: [toxicogenomics-single-cell]
+keywords: [single-cell RNA-seq, single-nuclei RNA-seq, liver, hepatic zonation, cellular heterogeneity, TCDD, aryl hydrocarbon receptor, review]
+chemicals: ["TCDD (2,3,7,8-tetrachlorodibenzo-p-dioxin)"]
+methods: [literature review]
+summary: "A short review of what single-cell and single-nuclei transcriptomics have added to our understanding of how the liver responds to TCDD, and what questions these approaches open up next."
+summaryReview: draft
 featured: true
-summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
 # type: dataset | code | software | protocol | other   (repository, url required)
 # Examples:

@@ -13,9 +13,14 @@ doi: "10.1161/ATVBAHA.124.321688"
 pmid: "39945069"
 pmcid: "PMC11945577"
 themes: [perivascular-adipose-biology]
-keywords: ["adipose tissue", "arteries", "blood pressure", "hypertension", "mechanotransduction, cellular"]   # author keywords from PubMed
+keywords: [perivascular adipose tissue, mechanotransduction, blood pressure, hypertension, vascular biology, review]
+methods: [literature review]
+summary: "A short review of the evidence that perivascular adipose tissue both senses and responds to the mechanical forces around a blood vessel, which vary from high and pulsatile in arteries to low in veins."
+findings:
+  - "Perivascular fat is exposed to cyclical pressure that differs between arteries and veins."
+  - "Evidence that it senses changes in pressure, such as in hypertension, spans genetic, structural and mechanical responses."
+summaryReview: draft
 featured: false
-summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
 # type: dataset | code | software | protocol | other   (repository, url required)
 # Examples:

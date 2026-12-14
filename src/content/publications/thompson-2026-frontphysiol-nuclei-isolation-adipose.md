@@ -11,16 +11,19 @@ pages: "1741037"
 doi: "10.3389/fphys.2026.1741037"
 pmid: "41971672"
 pmcid: "PMC13063377"
-themes: [perivascular-adipose-biology, computational-toxicology]
-keywords: ["adipose tissue", "cattle", "nuclei isolation", "rats", "single-cell gene expression analysis"]   # author keywords from PubMed
-featured: true
-summary: "This study evaluated and optimized nuclei isolation for single-nucleus RNA sequencing (snRNA-seq) of white adipose tissue (WAT) from rats and cattle. An adapted human WAT protocol using cryogenic pulverization and Dounce homogenization improved nuclei recovery across species. However, rat WAT exhibited substantially lower transcriptomic complexity than bovine WAT, limiting downstream analysis despite improved nuclei recovery."
+themes: [perivascular-adipose-biology, toxicogenomics-single-cell, fair-data]
+keywords: [single-nuclei RNA-seq, nuclei isolation, white adipose tissue, method optimization, species differences, perivascular adipose tissue, cattle, rat]
+models: [Dahl salt-sensitive rat, cow]
+methods: [single-nucleus RNA sequencing, nuclei isolation protocol development, microscopy]
+summary: "A method that works in one tissue does not always transfer to another. The lab's nuclei isolation protocol worked on brown fat from rats but failed on white fat from rats and cattle, so this study set out to fix it, and reports honestly how far that got."
 findings:
-    - The optimized protocol yielded approximately 3,100, 2,200 and 2,050 nuclei/mg from rat retroperitoneal fat, rat mesenteric PVAT and bovine WAT, respectively.
-    - Median detected genes per nucleus were approximately 1,720 in bovine WAT, compared with 294 in rat retroperitoneal fat and 189 in rat mesenteric PVAT.
-    - Species- and depot-specific biological characteristics may limit snRNA-seq performance, necessitating further optimization for rat WAT.
+  - "A protocol developed for human white fat, using liquid nitrogen pulverization and Dounce homogenization of flash-frozen tissue, transferred to rat and cow with modifications."
+  - "Nuclei yields improved to roughly two to three thousand nuclei per milligram of tissue across the depots tested."
+  - "Sequencing quality still differed sharply by species: cow white fat gave usable transcript counts per cell, while both rat white fat depots remained too low for downstream analysis."
+  - "Biological differences between fat depots, within and between species, remain a real obstacle for single-nucleus sequencing of rat white fat."
+summaryReview: draft
+featured: true
 license: "CC BY 4.0"
-summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
 data:
   - { type: dataset, repository: "GEO", accession: "GSE320334", url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE320334", label: "Single-nucleus sequencing data" }

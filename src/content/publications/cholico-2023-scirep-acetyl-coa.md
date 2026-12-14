@@ -1,5 +1,5 @@
 ---
-# Source: PubMed PMID 36914879 (retrieved 2026-12-08). Bibliographic fields verified; no summary yet.
+# Source: PubMed PMID 36914879 (retrieved 2026-12-08). Bibliographic fields verified. Summary and findings written from the published abstract (not copied); review before approving.
 title: "Consequences of reprogramming acetyl-CoA metabolism by 2,3,7,8-tetrachlorodibenzo-p-dioxin in the mouse liver"
 authors: ["Giovan N. Cholico", "Karina Orlowska", "Russell R. Fling", "Warren J. Sink", "Nicholas A. Zacharewski", "Kelly A. Fader", "Rance Nault", "Tim Zacharewski"]
 year: 2023
@@ -13,10 +13,20 @@ pages: "4138"
 doi: "10.1038/s41598-023-31087-9"
 pmid: "36914879"
 pmcid: "PMC10011583"
-themes: [gene-environment-susceptibility]
-keywords: [] 
+themes: [mechanistic-toxicology]
+keywords: [TCDD, acetyl-CoA, ketone bodies, protein acetylation, hepatic metabolism, metabolomics, AMPK, toxicogenomics]
+chemicals: ["TCDD (2,3,7,8-tetrachlorodibenzo-p-dioxin)"]
+genes: [Pdk4, Acly]
+models: [mouse]
+methods: [targeted metabolomics, gene expression analysis, immunoblotting]
+summary: "TCDD rewires liver metabolism. This study followed acetyl-CoA, a hub metabolite that also supplies chemical groups used to modify proteins, and found that exposure leaves the liver looking starved even though the mice were eating normally."
+findings:
+  - "Hepatic acetyl-CoA fell as the TCDD dose increased."
+  - "Ketone body levels and the genes for making them were reduced."
+  - "Overall protein acetylation and beta-hydroxybutyrylation in the liver were lower after exposure."
+  - "AMPK phosphorylation increased, but the downstream responses that would restore energy balance were not activated."
+summaryReview: draft
 featured: false
-summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
 # type: dataset | code | software | protocol | other   (repository, url required)
 # Examples:

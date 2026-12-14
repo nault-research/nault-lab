@@ -19,7 +19,7 @@ image:
 # --- Expertise (first 6 terms appear on the back of the flip card) ---
 expertise: ["Artificial Intelligence", "Code development", "Data science"]
 #interests: []
-themes: [computational-toxicology]                        # Research-theme IDs, e.g. [spatial-liver-biology].
+themes: [computational-toxicology, fair-data]                        # Research-theme IDs, e.g. [spatial-liver-biology].
 
 # --- Identifiers & contact ---
 #orcid: https://orcid.org/0009-0009-7333-7513   # Full URL. Adds an ORCID link and metadata.

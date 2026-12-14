@@ -12,7 +12,7 @@ import ReviewNote from '../../components/ReviewNote.astro';
 import PublicationItem from '../../components/PublicationItem.astro';
 import ProductItem from '../../components/ProductItem.astro';
 import PersonCard from '../../components/PersonCard.astro';
-import { url } from '../../lib/site';
+import { url, templateMode } from '../../lib/site';
 import { getThemes, getPublications, getPeople, getProducts, publicationsForTheme, productsForTheme, type Theme } from '../../lib/content';
 import { breadcrumbNode, themeNode } from '../../lib/jsonld';
 
@@ -42,7 +42,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Research', path: '/researc
       <ReviewNote status={d.review} />
     </header>
 
-    <div class="container"><SciImage {...d.hero} priority /></div>
+    {(d.hero.src || templateMode) && <div class="container"><SciImage {...d.hero} priority /></div>}
 
     <div class="container t-body">
       <div class="prose"><Content /></div>

@@ -13,9 +13,16 @@ doi: "10.1289/EHP11484"
 pmid: "37352010"
 pmcid: "PMC10289218"
 themes: [fair-data]
-keywords: []
+keywords: [FAIR principles, data sharing, metadata standards, environmental health, reproducibility, ISA framework, Gene Expression Omnibus, data curation]
+methods: [case study of public data deposits, commentary]
+summary: "Funders and journals increasingly expect environmental health data to be shared in a reusable form, but the tools and habits to do that are still thin on the ground. This commentary looks at the state of data and metadata in experimental environmental health and proposes a way forward."
+findings:
+  - "Reaching the FAIR goals will take cultural change around data management, not only new software."
+  - "A review of animal study data deposited in the Gene Expression Omnibus shows how much essential experimental detail is commonly missing."
+  - "Existing metadata frameworks, such as the Investigation/Study/Assay model, can be adapted for environmental health experiments."
+  - "The authors propose a framework to reduce the distance between the people who generate data and the people who analyze it."
+summaryReview: draft
 featured: true
-summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
 # type: dataset | code | software | protocol | other   (repository, url required)
 # Examples:

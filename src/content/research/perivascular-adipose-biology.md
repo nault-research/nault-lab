@@ -1,8 +1,8 @@
 ---
 title: "Perivascular adipose tissue biology"
 shortTitle: "Perivascular Adipose"
-order: 5
-accent: amber
+order: 6
+accent: magenta
 description: "Single-cell and single-nucleus approaches to perivascular adipose tissue (PVAT), the fat layer surrounding blood vessels, and its role in vascular health."
 summary: "Perivascular adipose tissue surrounds blood vessels and takes part in their function. Working with collaborators, we apply single-cell and single-nucleus methods to describe the cells of PVAT and how they sense mechanical cues."
 hero:
@@ -16,7 +16,7 @@ questions:
   - "What does it take to apply single-nucleus sequencing reliably to adipose tissue across species?"
 keywords: [perivascular adipose tissue, PVAT, single-nucleus RNA-seq, cell atlas, mechanotransduction, vascular biology]
 people: [rance-nault, leah-terrian]
-related: [computational-toxicology]
+related: [toxicogenomics-single-cell, computational-toxicology]
 review: draft
 ---
 

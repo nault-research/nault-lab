@@ -12,10 +12,19 @@ pages: "H1252-H1265"
 doi: "10.1152/ajpheart.00040.2024"
 pmid: "38517229"
 pmcid: "PMC11380965"
-themes: [perivascular-adipose-biology]
-keywords: ["Dahl-SS rat", "Piezo1", "brown adipose tissue", "mechanotransduction", "perivascular adipose tissue"]   # author keywords from PubMed
+themes: [perivascular-adipose-biology, toxicogenomics-single-cell]
+keywords: [perivascular adipose tissue, cell atlas, single-nuclei RNA-seq, mechanotransduction, PIEZO1, brown adipose tissue, hypertension, Dahl salt-sensitive rat]
+genes: [Piezo1]
+models: [Dahl salt-sensitive rat]
+methods: [single-nucleus RNA sequencing, immunohistochemistry, RNAscope in situ hybridization, isometric contractility]
+summary: "Perivascular adipose tissue is increasingly thought to sense mechanical force, but the cells that make it up had not been catalogued. This study builds a cell atlas of the fat around the thoracic aorta and tests one candidate force sensor."
+findings:
+  - "About 30,000 nuclei each from perivascular and subscapular brown fat resolved eight expected cell types and one unexpected population carrying oligodendrocyte marker genes."
+  - "The two tissues had broadly similar cell composition, but hundreds of genes differed by cell type."
+  - "Piezo1 was the most highly and widely expressed candidate force sensor, and was confirmed in the perivascular fat but not the adventitia."
+  - "Blocking PIEZO1 pharmacologically reduced the tissue's ability to hold tension."
+summaryReview: draft
 featured: true
-summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
 # type: dataset | code | software | protocol | other   (repository, url required)
 # Examples:

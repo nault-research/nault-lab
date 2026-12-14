@@ -19,7 +19,7 @@ image:
 # --- Expertise (first 6 terms appear on the back of the flip card) ---
 expertise: ["Transcriptomics", "Bioinformatics", "Veterinary medicine"]
 #interests: []
-themes: [spatial-liver-toxicology, computational-toxicology] 
+themes: [toxicogenomics-single-cell, computational-toxicology, spatial-liver-toxicology] 
 
 # --- Identifiers & contact ---
 orcid: https://orcid.org/0000-0001-6055-4812 

@@ -13,10 +13,20 @@ doi: "10.1016/j.jcmgh.2020.07.012"
 pmid: "32791302"
 pmcid: "PMC7674514"
 license: "CC BY-NC-ND 4.0"
-themes: [spatial-liver-toxicology]
-keywords: ["Cellular Heterogeneity", "Hepatotoxicant", "TCDD", "Transcriptomics"]  
+themes: [toxicogenomics-single-cell, spatial-liver-toxicology]
+keywords: [single-nuclei RNA-seq, frozen tissue, cellular heterogeneity, hepatotoxicity, hepatic zonation, Kupffer cells, TCDD, transcriptomics]
+chemicals: ["TCDD (2,3,7,8-tetrachlorodibenzo-p-dioxin)"]
+genes: [Ahr, Gpnmb]
+models: [C57BL/6 mouse]
+methods: [single-nuclei RNA sequencing, histopathology]
+summary: "Bulk sequencing averages away the differences between liver cell types. This study shows that single-nuclei RNA sequencing works on frozen liver, which makes archived toxicology samples usable, and applies it to the response to TCDD."
+findings:
+  - "Eleven cell types were resolved from frozen liver, including distinct pericentral, midzonal and periportal hepatocytes."
+  - "Macrophages expanded from well under one percent of nuclei to roughly a quarter, and neutrophils were found only in treated livers."
+  - "The number of differentially expressed genes per cell type varied widely and loosely tracked baseline Ahr expression."
+  - "A Kupffer cell subtype with high Gpnmb expression expanded, as had been reported in a diet-induced model."
+summaryReview: draft
 featured: true
-summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
 # type: dataset | code | software | protocol | other   (repository, url required)
 # Examples:

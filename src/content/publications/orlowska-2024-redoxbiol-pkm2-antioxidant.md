@@ -11,10 +11,20 @@ pages: "103405"
 doi: "10.1016/j.redox.2024.103405"
 pmid: "39490313"
 pmcid: "PMC11543540"
-themes: [gene-environment-susceptibility]
-keywords: []
+themes: [gene-environment-susceptibility, mechanistic-toxicology]
+keywords: [PKM2, aryl hydrocarbon receptor, dioxin response element, oxidative stress, glutathione, antioxidant response, hepatotoxicity, fibrosis]
+chemicals: ["TCDD (2,3,7,8-tetrachlorodibenzo-p-dioxin)", hydrogen peroxide]
+genes: [Pkm, Ahr]
+models: [Pkm dioxin-response-element knockout mouse, AHR knockout mouse, primary hepatocytes, HepaRG cells]
+methods: [genome editing, primary hepatocyte culture, glutathione measurement, histopathology]
+summary: "TCDD induces the PKM2 form of pyruvate kinase in the liver. To find out whether that matters, the authors made a mouse missing only the stretch of DNA through which the AHR switches PKM2 on, and compared it with normal mice."
+findings:
+  - "Removing that single regulatory element was enough to abolish TCDD-induced PKM2 in the liver, confirming the induction runs through the AHR."
+  - "Mice lacking the element had a much lower ratio of reduced to oxidized glutathione, indicating weaker antioxidant capacity."
+  - "TCDD-induced fibrosis was more severe in those mice, and their hepatocytes were more easily killed by TCDD combined with hydrogen peroxide."
+  - "The same induction occurs in a human liver cell line at a conserved version of the element."
+summaryReview: draft
 featured: false
-summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
 # type: dataset | code | software | protocol | other   (repository, url required)
 # Examples:

@@ -12,10 +12,19 @@ pages: "26035"
 doi: "10.1038/s41598-025-11772-7"
 pmid: "40676134"
 pmcid: "PMC12271463"
-themes: [gene-environment-susceptibility]
-keywords: []  
+themes: [mechanistic-toxicology]
+keywords: [urinary metabolome, metabolomics, trimethylamine, non-invasive biomarkers, steatohepatitis, dose-response, aryl hydrocarbon receptor, TCDD]
+chemicals: ["TCDD (2,3,7,8-tetrachlorodibenzo-p-dioxin)", trimethylamine, trimethylamine N-oxide, 1-methylnicotinamide]
+models: [C57BL/6 mouse]
+methods: [1H NMR metabolomics, bulk RNA sequencing, histopathology, reanalysis of public datasets]
+summary: "Liver injury is usually assessed by looking at the liver. This study asks whether urine can report it instead, profiling the urinary metabolites of mice across a range of TCDD doses and matching them to what the liver is doing."
+findings:
+  - "Three urinary metabolites, including trimethylamine and its N-oxide, changed at doses below those that cause marked liver injury."
+  - "Other urinary metabolites changed only once moderate to severe steatohepatitis had developed."
+  - "Liver gene expression for the matching metabolic pathways changed in step with the urinary metabolites."
+  - "Published single-nuclei, AHR binding and knockout datasets supported an AHR-driven, cell-type-specific origin for the changes."
+summaryReview: draft
 featured: false
-summaryReview: approved
 # --- Data & code availability: one line per item, or leave [] if none ---
 # type: dataset | code | software | protocol | other   (repository, url required)
 # Examples:

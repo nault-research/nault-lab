@@ -19,7 +19,7 @@ image:
 # --- Expertise (first 6 terms appear on the back of the flip card) ---
 expertise: ["Transcriptomics", "Bioinformatics", "Single-cell transcriptomics"]
 #interests: []
-themes: [computational-toxicology, perivascular-adipose-biology] 
+themes: [toxicogenomics-single-cell, computational-toxicology, perivascular-adipose-biology] 
 
 # --- Identifiers & contact ---
 orcid: https://orcid.org/0009-0008-5125-1770 

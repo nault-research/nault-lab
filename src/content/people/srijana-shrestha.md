@@ -19,7 +19,7 @@ image:
 # --- Expertise (first 6 terms appear on the back of the flip card) ---
 expertise: ["Transcriptomics"]
 #interests: []
-themes: [spatial-liver-toxicology] 
+themes: [spatial-liver-toxicology, toxicogenomics-single-cell] 
 
 # --- Identifiers & contact ---
 orcid: https://orcid.org/0000-0003-0108-5571 
