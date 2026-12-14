@@ -58,10 +58,12 @@ const description = `Members of the ${site.name} at ${site.institution.name}, le
       </section>
     )}
 
-    <section aria-labelledby="join" class="join">
-      <h2 id="join">Opportunities</h2>
-      <p class="muted">Prospective students, postdoctoral researchers and collaborators are welcome to get in touch. See the <a href={(site.profiles.institutional as { url: string }).url}>institutional profile</a> for contact details.</p>
-    </section>
+    {site.recruiting && (
+      <section aria-labelledby="join" class="join">
+        <h2 id="join">Opportunities</h2>
+        <p class="muted">Prospective students, postdoctoral researchers and collaborators are welcome to get in touch. See the <a href={(site.profiles.institutional as { url: string }).url}>institutional profile</a> for contact details.</p>
+      </section>
+    )}
   </div>
 </BaseLayout>
 <style>

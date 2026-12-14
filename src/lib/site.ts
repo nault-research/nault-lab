@@ -28,6 +28,8 @@ export interface SiteConfig {
   crawlers: Record<string, { allow: boolean | null; agents: string[] }>;
   llmsTxt: boolean;
   templateMode?: boolean;
+  /** Show the Opportunities section on the People page. */
+  recruiting?: boolean;
 }
 
 export const site: SiteConfig = parse(siteYaml);

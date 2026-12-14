@@ -51,6 +51,10 @@ Every record has `review` (publications: `summaryReview`):
 
 The preview site shows everything, with the notices. A production build refuses to run while anything is unapproved.
 
+### Recruiting
+
+`recruiting` in `src/data/site.yaml` controls the "Opportunities" section at the bottom of the People page. It is currently `false`, so the section is hidden. Set it to `true` when you have a position open.
+
 ### Template mode
 
 `templateMode` in `src/data/site.yaml` controls whether the site *looks* unfinished:

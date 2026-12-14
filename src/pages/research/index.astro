@@ -18,7 +18,7 @@ const description = `Research themes of the ${site.name} at ${site.institution.n
   </div>
   <section class="container section-tight" aria-label="Research themes">
     {themes.length > 0 ? (
-      <div class="grid grid-2">{themes.map((t, i) => <ResearchCard theme={t} index={i} headingLevel="h2" />)}</div>
+      <div class="grid grid-2">{themes.map((t) => <ResearchCard theme={t} headingLevel="h2" />)}</div>
     ) : (
       <p class="faint">No research theme records yet. Add them in <code>src/content/research/</code> (template: <code>docs/templates/research-theme.md</code>).</p>
     )}

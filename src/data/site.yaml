@@ -74,6 +74,10 @@ profiles:
     url: "https://pubmed.ncbi.nlm.nih.gov/?term=Nault+R%5BAuthor%5D"
 
 # Primary navigation (order matters). Paths are relative to the site root.
+# Show the "Opportunities" section on the People page. Set to true when the lab
+# is recruiting students, postdocs or staff; false hides the section entirely.
+recruiting: false
+
 nav:
   - { label: "Research", href: "/research/" }
   - { label: "Publications", href: "/publications/" }
