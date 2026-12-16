@@ -51,6 +51,10 @@ Every record has `review` (publications: `summaryReview`):
 
 The preview site shows everything, with the notices. A production build refuses to run while anything is unapproved.
 
+### Awards and honors
+
+Add them under `awards:` in a person's file. Give `awarder` so the awarding body is named on the page, and either `news:` (a post on this site) or `url:` (an external announcement) so the award links back to its source. The Honors block is hidden for anyone with no awards.
+
 ### Recruiting
 
 `recruiting` in `src/data/site.yaml` controls the "Opportunities" section at the bottom of the People page. It is currently `false`, so the section is hidden. Set it to `true` when you have a position open.

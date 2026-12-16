@@ -116,7 +116,11 @@ export function personNode(p: Person): Node {
   if (sameAs.length) node.sameAs = sameAs;
   if (d.orcid) node.identifier = { '@type': 'PropertyValue', propertyID: 'ORCID', value: d.orcid };
   if (d.image?.src) node.image = canonical(d.image.src);
-  if (d.awards.length) node.award = d.awards.map((a) => (a.year ? `${a.title} (${a.year})` : a.title));
+  if (d.awards.length) {
+    node.award = d.awards.map((a) =>
+      [a.title, [a.awarder, a.year].filter(Boolean).join(', ')].filter(Boolean).join(' — '),
+    );
+  }
   return node;
 }
 

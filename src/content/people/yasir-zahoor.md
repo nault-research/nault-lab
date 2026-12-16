@@ -21,6 +21,14 @@ expertise: ["Transcriptomics", "Bioinformatics", "Veterinary medicine"]
 #interests: []
 themes: [toxicogenomics-single-cell, computational-toxicology, spatial-liver-toxicology] 
 
+# --- Honors (shown on the profile page; linked to a news post or an external page) ---
+awards:
+  # Refine `title` to the exact programme name if you have it (e.g. "Fulbright
+  # Foreign Student Program") and add `year:` plus a `url:` to an announcement.
+  - title: "Fulbright Fellowship"
+    awarder: "Fulbright Program, U.S. Department of State"
+    url: "https://fulbrightprogram.org/"
+
 # --- Identifiers & contact ---
 orcid: https://orcid.org/0000-0001-6055-4812 
 #email: name@msu.edu           # Only if the person agrees to it being public.

@@ -70,7 +70,10 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'People', path: '/people/' 
           {d.education.length > 0 && <><dt>Education</dt><dd><ul>{d.education.map((e) => <li>{e}</li>)}</ul></dd></>}
           {awards.length > 0 && (
             <><dt>Honors</dt><dd><ul class="awards">{awards.map((a) => (
-              <li>{a.href ? <a href={a.href}>{a.title}</a> : a.title}{a.year && <span class="faint"> ({a.year})</span>}</li>
+              <li>
+                {a.href ? <a href={a.href}>{a.title}</a> : a.title}
+                {(a.awarder || a.year) && <span class="faint"> — {[a.awarder, a.year].filter(Boolean).join(', ')}</span>}
+              </li>
             ))}</ul></dd></>
           )}
           {d.email && <><dt>Email</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></>}

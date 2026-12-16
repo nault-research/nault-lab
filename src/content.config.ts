@@ -166,6 +166,7 @@ const people = defineCollection({
     // Awards and honors (optional; shown only on the person's profile page, only if present).
     awards: z.array(z.object({
       title: z.string(),                     // e.g. "SOT Graduate Student Travel Award"
+      awarder: z.string().optional(),        // who gave it, e.g. "MSU Graduate School" — shown and credited
       year: z.number().int().optional(),
       news: id.optional(),                   // id of a news post about it (src/content/news/<id>.md)
       url: z.url().optional(),               // external link if there is no news post

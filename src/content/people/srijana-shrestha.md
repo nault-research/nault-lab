@@ -21,6 +21,13 @@ expertise: ["Transcriptomics"]
 #interests: []
 themes: [spatial-liver-toxicology, toxicogenomics-single-cell] 
 
+# --- Honors (shown on the profile page; linked to a news post or an external page) ---
+awards:
+  - title: "Clifford Humphrys Fellowship for Preservation of Water Quality in the Great Lakes"
+    awarder: "MSU Graduate School"
+    year: 2026
+    url: "https://iit.msu.edu/news/2026-8-26-shrestha-awarded-humphreys-fellowship.html"
+
 # --- Identifiers & contact ---
 orcid: https://orcid.org/0000-0003-0108-5571 
 #email: name@msu.edu           # Only if the person agrees to it being public.

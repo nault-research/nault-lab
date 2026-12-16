@@ -9,7 +9,7 @@ order: 3
 affiliation: "Department of Pharmacology and Toxicology, Michigan State University"
 # --- Photo ---
 image:
-  src: https://images.squarespace-cdn.com/content/v1/65347c4dba14580bbb3f0d4b/ccae79b0-97e2-49fb-abc4-ba10d249bb00/jaide.jpg?format=750w 
+  src: /images/people/mickel-headshot.jpg
   alt: "Portrait of Jaide Mickel"
   ratio: "4/5"              
   # credit: "Photo: MSU Communications"   # Optional; shown under the photo.
